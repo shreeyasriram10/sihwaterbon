@@ -1,0 +1,1547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JalSuraksha — National Water-Borne Disease Intelligence Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root{
+  --ocean-deep:#073B4C;
+  --ocean-mid:#0B6E8C;
+  --ocean-bright:#0F8FB8;
+  --aqua:#3FC1C9;
+  --aqua-soft:#CFF3F1;
+  --foam:#F3FAFB;
+  --surface:#FFFFFF;
+  --coral:#EF6F6C;
+  --coral-soft:#FDE7E6;
+  --amber:#F2B84B;
+  --amber-soft:#FDF2DE;
+  --mint:#2FBF9F;
+  --mint-soft:#DFF6EF;
+  --ink:#122B3D;
+  --mist:#6C8898;
+  --line:#E1EEF1;
+  --radius:20px;
+  --radius-sm:12px;
+  --shadow-soft:0 8px 30px rgba(7,59,76,0.08);
+  --shadow-lift:0 20px 60px rgba(7,59,76,0.16);
+  --font-display:'Fraunces', serif;
+  --font-body:'Inter', sans-serif;
+  --font-mono:'JetBrains Mono', monospace;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{height:100%;}
+body{
+  font-family:var(--font-body);
+  background:var(--foam);
+  color:var(--ink);
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--aqua-soft); color:var(--ocean-deep);}
+::-webkit-scrollbar{width:8px; height:8px;}
+::-webkit-scrollbar-thumb{background:#C7DEE3; border-radius:8px;}
+a{color:inherit; text-decoration:none;}
+button{font-family:inherit; cursor:pointer; border:none;}
+input,select,textarea{font-family:inherit;}
+
+.screen{display:none; min-height:100vh;}
+.screen.active{display:block;}
+
+/* ---------- Ripple signature element ---------- */
+.ripple-mark{position:relative; width:1em; height:1em; display:inline-block;}
+.ripple-dot{position:absolute; inset:0; border-radius:50%;}
+@keyframes rippleOut{
+  0%{transform:scale(0.2); opacity:0.9;}
+  100%{transform:scale(2.6); opacity:0;}
+}
+.ripple-pulse{position:relative; width:14px; height:14px; border-radius:50%; flex:none;}
+.ripple-pulse::before, .ripple-pulse::after{
+  content:''; position:absolute; inset:0; border-radius:50%;
+  border:2px solid currentColor; animation:rippleOut 2.2s ease-out infinite;
+}
+.ripple-pulse::after{animation-delay:1.1s;}
+.ripple-pulse .core{position:absolute; inset:3px; border-radius:50%; background:currentColor;}
+
+/* ================= LANDING ================= */
+#screen-landing{
+  background:
+    radial-gradient(1200px 600px at 15% -10%, #E7F7F8 0%, transparent 60%),
+    radial-gradient(1000px 700px at 110% 10%, #DDF3F0 0%, transparent 55%),
+    linear-gradient(180deg, #FFFFFF 0%, var(--foam) 100%);
+}
+.nav{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:22px 48px; position:sticky; top:0; z-index:50;
+  background:rgba(255,255,255,0.7); backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex; align-items:center; gap:12px; font-family:var(--font-display); font-weight:600; font-size:22px; color:var(--ocean-deep);}
+.brand .ripple-pulse{color:var(--aqua);}
+.nav-links{display:flex; gap:36px; font-size:14.5px; font-weight:600; color:var(--ocean-mid);}
+.nav-cta{display:flex; gap:12px;}
+.btn{
+  padding:12px 22px; border-radius:100px; font-weight:600; font-size:14.5px;
+  transition:transform .15s ease, box-shadow .2s ease; display:inline-flex; align-items:center; gap:8px;
+}
+.btn:active{transform:scale(.97);}
+.btn-primary{background:linear-gradient(135deg, var(--ocean-mid), var(--ocean-bright)); color:#fff; box-shadow:0 10px 24px rgba(15,143,184,0.32);}
+.btn-primary:hover{box-shadow:0 14px 30px rgba(15,143,184,0.42);}
+.btn-ghost{background:transparent; color:var(--ocean-deep); border:1.5px solid var(--line);}
+.btn-ghost:hover{border-color:var(--aqua);}
+.btn-soft{background:var(--aqua-soft); color:var(--ocean-deep);}
+
+.hero{
+  display:grid; grid-template-columns:1.1fr 0.9fr; gap:40px;
+  padding:80px 48px 40px; align-items:center; position:relative;
+}
+.hero-eyebrow{
+  display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:700;
+  letter-spacing:.04em; color:var(--ocean-mid); background:var(--aqua-soft);
+  padding:8px 14px; border-radius:100px; margin-bottom:22px;
+}
+.hero h1{
+  font-family:var(--font-display); font-weight:600; font-size:clamp(38px,5vw,64px);
+  line-height:1.05; color:var(--ocean-deep); letter-spacing:-0.01em;
+}
+.hero h1 em{font-style:italic; color:var(--ocean-bright);}
+.hero p.lead{font-size:18px; color:var(--mist); margin-top:22px; max-width:520px; line-height:1.6;}
+.hero-actions{display:flex; gap:14px; margin-top:34px; flex-wrap:wrap;}
+.hero-stats{display:flex; gap:32px; margin-top:48px;}
+.hero-stat b{display:block; font-family:var(--font-display); font-size:28px; color:var(--ocean-deep);}
+.hero-stat span{font-size:12.5px; color:var(--mist); font-weight:600;}
+
+.hero-visual{position:relative; height:480px; display:flex; align-items:center; justify-content:center;}
+.hero-orb{
+  position:absolute; width:380px; height:380px; border-radius:50%;
+  background:radial-gradient(circle at 30% 30%, #E9FBFA, #BFE9EA 60%, #9BDCDD 100%);
+  box-shadow:inset 0 0 60px rgba(7,59,76,0.08), var(--shadow-lift);
+}
+.hero-orb::before, .hero-orb::after{
+  content:''; position:absolute; border-radius:50%; border:1.5px solid rgba(15,143,184,0.35);
+  inset:-30px; animation:rippleOut 3.5s ease-out infinite;
+}
+.hero-orb::after{animation-delay:1.75s;}
+.float-card{
+  position:absolute; background:rgba(255,255,255,0.75); backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,0.6); border-radius:var(--radius-sm);
+  box-shadow:var(--shadow-soft); padding:14px 16px; font-size:13px; font-weight:600;
+  animation:float 5s ease-in-out infinite;
+}
+@keyframes float{0%,100%{transform:translateY(0);} 50%{transform:translateY(-12px);}}
+.fc-1{top:6%; left:0; animation-delay:0s;}
+.fc-2{bottom:10%; left:6%; animation-delay:1s;}
+.fc-3{top:38%; right:-2%; animation-delay:2s;}
+.fc-dot{width:8px; height:8px; border-radius:50%; display:inline-block; margin-right:6px;}
+
+.section{padding:90px 48px;}
+.section-head{max-width:640px; margin:0 auto 56px; text-align:center;}
+.section-eyebrow{font-size:13px; font-weight:700; color:var(--ocean-mid); letter-spacing:.06em; text-transform:uppercase;}
+.section-head h2{font-family:var(--font-display); font-size:clamp(28px,3.4vw,42px); color:var(--ocean-deep); margin-top:10px; font-weight:600;}
+.section-head p{color:var(--mist); margin-top:14px; font-size:16px; line-height:1.6;}
+
+.feature-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:22px; max-width:1200px; margin:0 auto;}
+.feature-card{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+  padding:28px 24px; transition:transform .2s ease, box-shadow .2s ease;
+}
+.feature-card:hover{transform:translateY(-6px); box-shadow:var(--shadow-lift);}
+.feature-icon{
+  width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center;
+  font-size:20px; margin-bottom:16px;
+}
+.feature-card h3{font-size:16.5px; font-weight:700; margin-bottom:8px; color:var(--ocean-deep);}
+.feature-card p{font-size:13.5px; color:var(--mist); line-height:1.55;}
+
+.role-strip{
+  max-width:1200px; margin:0 auto; display:grid; grid-template-columns:repeat(7,1fr); gap:14px;
+}
+.role-pill{
+  background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:20px 14px;
+  text-align:center; transition:all .2s ease; cursor:pointer;
+}
+.role-pill:hover{border-color:var(--aqua); background:var(--aqua-soft); transform:translateY(-4px);}
+.role-pill .emoji{font-size:26px; display:block; margin-bottom:10px;}
+.role-pill span{font-size:12.5px; font-weight:700; color:var(--ocean-deep);}
+
+footer.landing-footer{padding:40px 48px; text-align:center; color:var(--mist); font-size:13px; border-top:1px solid var(--line);}
+
+/* ================= AUTH ================= */
+#screen-auth{
+  min-height:100vh;
+  background:linear-gradient(160deg, var(--ocean-deep) 0%, var(--ocean-mid) 55%, var(--ocean-bright) 100%);
+  padding:40px; position:relative; overflow:hidden;
+}
+#screen-auth.active{display:flex; align-items:center; justify-content:center;}
+#screen-auth::before, #screen-auth::after{
+  content:''; position:absolute; border-radius:50%; border:1px solid rgba(255,255,255,0.12);
+}
+#screen-auth::before{width:700px; height:700px; top:-250px; left:-200px;}
+#screen-auth::after{width:500px; height:500px; bottom:-200px; right:-150px;}
+.auth-card{
+  position:relative; z-index:2; width:100%; max-width:960px; background:rgba(255,255,255,0.92);
+  backdrop-filter:blur(20px); border-radius:28px; box-shadow:var(--shadow-lift);
+  display:grid; grid-template-columns:1fr 1fr; overflow:hidden; min-height:560px;
+}
+.auth-aside{
+  background:linear-gradient(160deg,var(--ocean-deep),var(--ocean-bright));
+  color:#fff; padding:44px 38px; display:flex; flex-direction:column; justify-content:space-between;
+}
+.auth-aside h3{font-family:var(--font-display); font-size:26px; font-weight:600; line-height:1.3;}
+.auth-aside p{font-size:13.5px; opacity:.85; margin-top:14px; line-height:1.6;}
+.auth-quote{font-size:13px; opacity:.8; border-left:2px solid rgba(255,255,255,.4); padding-left:14px; margin-top:auto;}
+.auth-main{padding:44px 42px; overflow-y:auto; max-height:640px;}
+.auth-tabs{display:flex; gap:8px; background:var(--foam); padding:5px; border-radius:100px; margin-bottom:28px;}
+.auth-tab{flex:1; text-align:center; padding:9px; border-radius:100px; font-size:13.5px; font-weight:700; color:var(--mist);}
+.auth-tab.active{background:#fff; color:var(--ocean-deep); box-shadow:var(--shadow-soft);}
+.field{margin-bottom:16px;}
+.field label{display:block; font-size:12.5px; font-weight:700; color:var(--ocean-deep); margin-bottom:6px;}
+.field input, .field select{
+  width:100%; padding:12px 14px; border-radius:12px; border:1.5px solid var(--line);
+  font-size:14px; background:#fbfdfe; transition:border-color .15s;
+}
+.field input:focus, .field select:focus{outline:none; border-color:var(--aqua);}
+.pw-wrap{position:relative;}
+.pw-toggle{position:absolute; right:12px; top:50%; transform:translateY(-50%); background:none; font-size:12px; font-weight:700; color:var(--ocean-mid);}
+.row-between{display:flex; align-items:center; justify-content:space-between; font-size:12.5px; margin:14px 0 18px; color:var(--mist);}
+.role-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:18px;}
+.role-opt{
+  border:1.5px solid var(--line); border-radius:12px; padding:12px; font-size:12.5px; font-weight:700;
+  color:var(--mist); text-align:left; display:flex; align-items:center; gap:8px; background:#fff;
+}
+.role-opt.selected{border-color:var(--aqua); background:var(--aqua-soft); color:var(--ocean-deep);}
+.auth-submit{width:100%; padding:13px; border-radius:12px; background:linear-gradient(135deg,var(--ocean-mid),var(--ocean-bright)); color:#fff; font-weight:700; font-size:14.5px; margin-top:6px;}
+.auth-demo{width:100%; padding:13px; border-radius:12px; background:var(--foam); color:var(--ocean-deep); font-weight:700; font-size:13.5px; margin-top:10px; border:1.5px dashed var(--line);}
+.back-link{position:absolute; top:26px; left:32px; z-index:3; color:#fff; font-size:13px; font-weight:600; display:flex; align-items:center; gap:6px; opacity:.85;}
+
+/* ================= APP SHELL ================= */
+#screen-app{display:none; min-height:100vh;}
+#screen-app.active{display:flex;}
+.sidebar{
+  width:250px; flex:none; background:linear-gradient(190deg, var(--ocean-deep), #0A5772);
+  color:#fff; padding:22px 16px; display:flex; flex-direction:column; position:sticky; top:0; height:100vh; overflow-y:auto;
+}
+.sidebar .brand{color:#fff; font-size:19px; padding:6px 8px 22px;}
+.sidebar .brand .ripple-pulse{color:var(--aqua);}
+.side-section-label{font-size:10.5px; text-transform:uppercase; letter-spacing:.08em; opacity:.55; padding:14px 12px 6px; font-weight:700;}
+.side-link{
+  display:flex; align-items:center; gap:12px; padding:11px 12px; border-radius:12px; font-size:13.5px;
+  font-weight:600; color:rgba(255,255,255,0.82); margin-bottom:2px; transition:background .15s;
+}
+.side-link .ic{font-size:16px; width:20px; text-align:center;}
+.side-link:hover{background:rgba(255,255,255,0.08);}
+.side-link.active{background:rgba(255,255,255,0.16); color:#fff;}
+.side-link.active .ic{filter:drop-shadow(0 0 6px rgba(63,193,201,.7));}
+.sidebar-foot{margin-top:auto; padding-top:16px; border-top:1px solid rgba(255,255,255,.12);}
+.role-badge-side{display:flex; align-items:center; gap:10px; padding:10px 12px; background:rgba(255,255,255,.08); border-radius:12px; font-size:12.5px;}
+.avatar-dot{width:32px; height:32px; border-radius:50%; background:var(--aqua); display:flex; align-items:center; justify-content:center; font-weight:800; color:var(--ocean-deep); flex:none;}
+
+.main-col{flex:1; min-width:0; display:flex; flex-direction:column;}
+.topbar{
+  display:flex; align-items:center; justify-content:space-between; padding:18px 32px;
+  background:rgba(255,255,255,0.85); backdrop-filter:blur(12px); border-bottom:1px solid var(--line);
+  position:sticky; top:0; z-index:20;
+}
+.topbar h1{font-family:var(--font-display); font-size:22px; font-weight:600; color:var(--ocean-deep);}
+.topbar-sub{font-size:12.5px; color:var(--mist); margin-top:2px;}
+.topbar-actions{display:flex; align-items:center; gap:12px;}
+.icon-btn{width:38px; height:38px; border-radius:10px; background:var(--foam); display:flex; align-items:center; justify-content:center; font-size:16px; position:relative;}
+.badge-dot{position:absolute; top:6px; right:6px; width:7px; height:7px; border-radius:50%; background:var(--coral); border:1.5px solid #fff;}
+.demo-btn{
+  background:linear-gradient(135deg,#FF9A6C,var(--coral)); color:#fff; padding:11px 20px; border-radius:100px;
+  font-weight:700; font-size:13px; display:flex; align-items:center; gap:8px; box-shadow:0 10px 22px rgba(239,111,108,.35);
+}
+.content{padding:28px 32px 60px; flex:1;}
+.view{display:none;}
+.view.active{display:block; animation:fadeUp .35s ease;}
+@keyframes fadeUp{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);}}
+
+/* Cards / KPIs */
+.kpi-row{display:grid; grid-template-columns:repeat(4,1fr); gap:18px; margin-bottom:26px;}
+.kpi-card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:20px 22px; box-shadow:var(--shadow-soft);}
+.kpi-top{display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;}
+.kpi-icon{width:38px; height:38px; border-radius:11px; display:flex; align-items:center; justify-content:center; font-size:17px;}
+.kpi-trend{font-size:12px; font-weight:700; padding:3px 8px; border-radius:100px;}
+.trend-up{background:var(--coral-soft); color:#C4453F;}
+.trend-down{background:var(--mint-soft); color:#1D8F73;}
+.kpi-val{font-family:var(--font-display); font-size:30px; font-weight:600; color:var(--ocean-deep);}
+.kpi-label{font-size:12.5px; color:var(--mist); margin-top:4px; font-weight:600;}
+
+.card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow-soft); padding:24px;}
+.card-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:18px;}
+.card-head h3{font-size:16px; font-weight:700; color:var(--ocean-deep); display:flex; align-items:center; gap:8px;}
+.card-head .muted{font-size:12px; color:var(--mist); font-weight:600;}
+.grid-2{display:grid; grid-template-columns:1.4fr 1fr; gap:20px;}
+.grid-3{display:grid; grid-template-columns:repeat(3,1fr); gap:20px;}
+.stack{display:flex; flex-direction:column; gap:18px;}
+
+.tag{display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700; padding:4px 10px; border-radius:100px;}
+.tag-high{background:var(--coral-soft); color:#C4453F;}
+.tag-med{background:var(--amber-soft); color:#9A6B12;}
+.tag-low{background:var(--mint-soft); color:#1D8F73;}
+
+.list-row{display:flex; align-items:center; justify-content:space-between; padding:13px 0; border-bottom:1px solid var(--line); font-size:13.5px;}
+.list-row:last-child{border-bottom:none;}
+.list-left{display:flex; align-items:center; gap:12px;}
+.list-icon{width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:15px; flex:none;}
+.list-title{font-weight:700; color:var(--ocean-deep);}
+.list-sub{font-size:12px; color:var(--mist);}
+
+.form-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+.btn-block{width:100%; padding:13px; border-radius:12px; font-weight:700; font-size:14px;}
+.sos-btn{
+  background:linear-gradient(135deg,#FF7A6E,var(--coral)); color:#fff; padding:20px; border-radius:18px;
+  font-size:16px; font-weight:800; text-align:center; box-shadow:0 14px 30px rgba(239,111,108,.4);
+  display:flex; align-items:center; justify-content:center; gap:10px;
+}
+
+/* Agent cards */
+.agent-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:16px;}
+.agent-card{border:1px solid var(--line); border-radius:16px; padding:18px; background:#fff; position:relative; overflow:hidden;}
+.agent-card::before{content:''; position:absolute; top:0; left:0; width:4px; height:100%; background:var(--agent-color,var(--aqua));}
+.agent-top{display:flex; align-items:center; gap:10px; margin-bottom:10px;}
+.agent-emoji{width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:17px; background:var(--agent-bg,var(--aqua-soft));}
+.agent-name{font-weight:700; font-size:13.5px; color:var(--ocean-deep);}
+.agent-status{font-size:11px; color:var(--mint); font-weight:700; display:flex; align-items:center; gap:5px;}
+.agent-status .ripple-pulse{width:8px; height:8px; color:var(--mint);}
+.agent-msg{font-size:12.5px; color:var(--mist); line-height:1.5;}
+
+/* explainable AI */
+.explain-box{background:var(--foam); border:1px solid var(--line); border-radius:16px; padding:20px;}
+.explain-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:16px 0;}
+.explain-metric{background:#fff; border-radius:12px; padding:12px 14px; border:1px solid var(--line);}
+.explain-metric b{display:block; font-family:var(--font-mono); font-size:20px; color:var(--ocean-deep);}
+.explain-metric span{font-size:11.5px; color:var(--mist); font-weight:600;}
+.evidence-item{display:flex; gap:10px; font-size:13px; padding:9px 0; border-bottom:1px dashed var(--line);}
+.evidence-item:last-child{border-bottom:none;}
+
+/* GIS map (stylized, illustrative) */
+.map-wrap{position:relative; background:linear-gradient(160deg,#DDF4F3,#EAF7F5); border-radius:18px; height:460px; overflow:hidden; border:1px solid var(--line);}
+.map-grid-lines{position:absolute; inset:0; background-image:linear-gradient(rgba(15,143,184,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(15,143,184,.06) 1px, transparent 1px); background-size:36px 36px;}
+.map-pin{position:absolute; width:14px; height:14px; border-radius:50% 50% 50% 0; transform:rotate(-45deg); box-shadow:0 4px 8px rgba(0,0,0,.15); cursor:pointer;}
+.map-pin::after{content:''; position:absolute; inset:3px; border-radius:50%; background:#fff;}
+.map-legend{position:absolute; bottom:16px; left:16px; background:rgba(255,255,255,.9); backdrop-filter:blur(8px); border-radius:12px; padding:12px 14px; font-size:11.5px; box-shadow:var(--shadow-soft);}
+.map-legend-row{display:flex; align-items:center; gap:8px; margin-top:6px;}
+.map-layers{position:absolute; top:16px; right:16px; background:rgba(255,255,255,.92); backdrop-filter:blur(8px); border-radius:14px; padding:14px; font-size:12px; width:180px; box-shadow:var(--shadow-soft);}
+.layer-row{display:flex; align-items:center; justify-content:space-between; padding:7px 0;}
+.switch{width:34px; height:19px; border-radius:100px; background:var(--line); position:relative; transition:.2s;}
+.switch.on{background:var(--aqua);}
+.switch::after{content:''; position:absolute; width:15px; height:15px; border-radius:50%; background:#fff; top:2px; left:2px; transition:.2s; box-shadow:0 1px 3px rgba(0,0,0,.2);}
+.switch.on::after{left:17px;}
+.map-search{position:absolute; top:16px; left:16px; display:flex; gap:8px;}
+.map-search input{padding:10px 14px; border-radius:100px; border:none; box-shadow:var(--shadow-soft); font-size:12.5px; width:200px;}
+
+/* copilot */
+.chat-window{height:420px; overflow-y:auto; display:flex; flex-direction:column; gap:14px; padding:6px;}
+.msg{max-width:78%; padding:12px 15px; border-radius:16px; font-size:13.5px; line-height:1.5;}
+.msg-ai{background:var(--foam); align-self:flex-start; border-bottom-left-radius:4px;}
+.msg-user{background:linear-gradient(135deg,var(--ocean-mid),var(--ocean-bright)); color:#fff; align-self:flex-end; border-bottom-right-radius:4px;}
+.chip-row{display:flex; gap:8px; flex-wrap:wrap; margin-top:14px;}
+.chip{background:var(--aqua-soft); color:var(--ocean-deep); font-size:12px; font-weight:700; padding:8px 14px; border-radius:100px;}
+.chat-input-row{display:flex; gap:10px; margin-top:16px;}
+.chat-input-row input{flex:1; padding:13px 16px; border-radius:100px; border:1.5px solid var(--line);}
+.chat-send{width:46px; height:46px; border-radius:50%; background:linear-gradient(135deg,var(--ocean-mid),var(--ocean-bright)); color:#fff; font-size:16px;}
+
+/* what-if simulation */
+.sim-slider-row{margin-bottom:18px;}
+.sim-slider-row label{font-size:12.5px; font-weight:700; color:var(--ocean-deep); display:flex; justify-content:space-between; margin-bottom:8px;}
+input[type=range]{width:100%; accent-color:var(--ocean-bright);}
+
+/* toast / demo mode */
+#toast-stack{position:fixed; bottom:26px; right:26px; z-index:999; display:flex; flex-direction:column; gap:10px; align-items:flex-end;}
+.toast{
+  background:var(--ocean-deep); color:#fff; padding:14px 18px; border-radius:14px; font-size:13px; max-width:340px;
+  box-shadow:var(--shadow-lift); display:flex; gap:10px; align-items:flex-start; animation:toastIn .3s ease;
+}
+@keyframes toastIn{from{opacity:0; transform:translateX(20px);} to{opacity:1; transform:translateX(0);}}
+.toast b{color:var(--aqua);}
+.tour-progress{position:fixed; top:0; left:0; height:4px; background:linear-gradient(90deg,var(--aqua),var(--ocean-bright)); z-index:999; transition:width .4s linear;}
+
+.table-simple{width:100%; border-collapse:collapse; font-size:13px;}
+.table-simple th{text-align:left; font-size:11.5px; color:var(--mist); text-transform:uppercase; letter-spacing:.04em; padding:8px 10px; border-bottom:1.5px solid var(--line);}
+.table-simple td{padding:12px 10px; border-bottom:1px solid var(--line); vertical-align:middle;}
+.table-simple tr:last-child td{border-bottom:none;}
+
+.pill-select{display:flex; gap:8px; flex-wrap:wrap;}
+.pill-opt{padding:8px 14px; border-radius:100px; border:1.5px solid var(--line); font-size:12.5px; font-weight:700; color:var(--mist); background:#fff;}
+.pill-opt.active{background:var(--ocean-deep); color:#fff; border-color:var(--ocean-deep);}
+
+.video-tile{background:#0E2A38; border-radius:16px; aspect-ratio:16/10; position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center; color:#7FA9B8;}
+.video-frame{width:100%; height:100%; object-fit:cover; display:block; background:#061825;}
+.video-tile .rec{position:absolute; top:10px; left:10px; background:rgba(0,0,0,.4); color:#fff; font-size:10.5px; padding:4px 9px; border-radius:100px; display:flex; align-items:center; gap:5px;}
+.rec-dot{width:6px; height:6px; border-radius:50%; background:var(--coral); animation:blink 1.4s infinite;}
+@keyframes blink{50%{opacity:.2;}}
+.video-label{position:absolute; bottom:10px; left:10px; color:#fff; font-size:11.5px; font-weight:700;}
+.video-signal{position:absolute; top:10px; right:10px; font-size:10px; color:#D9F3FF; background:rgba(11,110,140,.55); padding:4px 8px; border-radius:100px;}
+.video-overlay-grad{position:absolute; inset:0; background:linear-gradient(180deg,rgba(1,10,18,.06) 20%, rgba(1,10,18,.66) 100%);}
+.video-tile-main{aspect-ratio:auto; height:280px;}
+.video-feed-controls{display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;}
+.video-feed-pill{background:var(--foam); border:1px solid var(--line); border-radius:100px; padding:6px 10px; font-size:11.5px; font-weight:700; color:var(--ocean-deep);}
+.video-feed-pill.online{background:var(--mint-soft); color:#1D8F73;}
+.video-feed-pill.warn{background:var(--amber-soft); color:#9A6B12;}
+.video-feed-pill.offline{background:var(--coral-soft); color:#C4453F;}
+.video-metrics{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:14px;}
+.video-metric{border:1px solid var(--line); border-radius:12px; padding:10px 12px; background:#fff;}
+.video-metric b{display:block; font-size:18px; color:var(--ocean-deep); font-family:var(--font-mono);}
+.video-metric span{font-size:11.5px; color:var(--mist); font-weight:600;}
+
+.showcase-grid{display:grid; grid-template-columns:1.1fr .9fr; gap:20px; max-width:1200px; margin:0 auto;}
+.showcase-map-card,.showcase-video-card{background:#fff; border:1px solid var(--line); border-radius:20px; padding:18px; box-shadow:var(--shadow-soft);}
+.showcase-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;}
+.showcase-head h3{font-size:15px; color:var(--ocean-deep);}
+.showcase-head .muted{font-size:11.5px; color:var(--mist); font-weight:700;}
+.map-embed-shell{border:1px solid var(--line); border-radius:16px; overflow:hidden; background:#fff;}
+.map-embed-shell iframe{width:100%; height:300px; border:0; display:block;}
+.live-location-list{margin-top:12px; display:grid; gap:8px;}
+.live-location-row{display:flex; align-items:center; justify-content:space-between; font-size:12.5px; border:1px solid var(--line); border-radius:11px; padding:9px 11px;}
+.live-location-row b{color:var(--ocean-deep);}
+.showcase-video-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+.showcase-video-thumb{position:relative; aspect-ratio:16/10; border-radius:14px; background:linear-gradient(145deg,#153847,#0E2A38); color:#fff; overflow:hidden; display:flex; align-items:center; justify-content:center;}
+.showcase-video-thumb .video-overlay-grad{background:linear-gradient(180deg,rgba(14,42,56,.05),rgba(14,42,56,.8));}
+.showcase-video-thumb .label{position:absolute; bottom:10px; left:10px; z-index:2; font-size:11px; font-weight:700;}
+.showcase-video-thumb .status{position:absolute; top:10px; left:10px; z-index:2; font-size:10px; padding:4px 8px; border-radius:100px; background:rgba(239,111,108,.88); color:#fff; font-weight:700;}
+
+.map-live-strip{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:14px;}
+.map-live-tile{border:1px solid var(--line); background:#fff; border-radius:12px; padding:10px;}
+.map-live-tile b{display:block; font-size:12.5px; color:var(--ocean-deep);}
+.map-live-tile span{font-size:11.5px; color:var(--mist);}
+
+/* stronger UI polish */
+.kpi-card,.card,.feature-card,.showcase-map-card,.showcase-video-card{
+  position:relative;
+  overflow:hidden;
+}
+.kpi-card::after,.card::after,.feature-card::after,.showcase-map-card::after,.showcase-video-card::after{
+  content:'';
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  pointer-events:none;
+  background:linear-gradient(140deg,rgba(63,193,201,.08),transparent 35%,rgba(11,110,140,.03));
+}
+.kpi-card:hover,.card:hover,.feature-card:hover,.showcase-map-card:hover,.showcase-video-card:hover{
+  transform:translateY(-2px);
+  box-shadow:0 14px 32px rgba(7,59,76,0.12);
+  transition:transform .2s ease, box-shadow .2s ease;
+}
+
+.self-check-panel{
+  position:fixed;
+  left:20px;
+  bottom:20px;
+  width:340px;
+  max-height:70vh;
+  overflow:auto;
+  background:rgba(255,255,255,.97);
+  border:1px solid var(--line);
+  border-radius:16px;
+  box-shadow:var(--shadow-lift);
+  z-index:998;
+  padding:14px;
+}
+.self-check-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;}
+.self-check-head h4{font-size:13px; color:var(--ocean-deep);}
+.self-check-close{background:var(--foam); border:1px solid var(--line); border-radius:8px; padding:5px 8px; font-size:11px; font-weight:700; color:var(--mist);}
+.self-check-run{width:100%; background:linear-gradient(135deg,var(--ocean-mid),var(--ocean-bright)); color:#fff; border-radius:10px; padding:9px; font-size:12.5px; font-weight:700; margin-bottom:10px;}
+.self-check-note{font-size:11.5px; color:var(--mist); margin-bottom:10px; line-height:1.5;}
+.self-check-list{display:grid; gap:6px;}
+.self-check-item{display:flex; align-items:center; justify-content:space-between; border:1px solid var(--line); border-radius:10px; padding:7px 9px; font-size:12px;}
+.self-check-item b{color:var(--ocean-deep);}
+
+@media(max-width:1080px){
+  .hero{grid-template-columns:1fr;}
+  .hero-visual{height:320px;}
+  .feature-grid{grid-template-columns:repeat(2,1fr);}
+  .role-strip{grid-template-columns:repeat(4,1fr);}
+  .kpi-row{grid-template-columns:repeat(2,1fr);}
+  .grid-2, .grid-3, .agent-grid, .form-grid{grid-template-columns:1fr;}
+  .showcase-grid{grid-template-columns:1fr;}
+  .map-live-strip{grid-template-columns:1fr;}
+  .showcase-video-grid{grid-template-columns:1fr;}
+  .auth-card{grid-template-columns:1fr;}
+  .auth-aside{display:none;}
+  .sidebar{position:fixed; z-index:60; transform:translateX(-100%); transition:.25s;}
+  .sidebar.open{transform:translateX(0);}
+}
+</style>
+</head>
+<body>
+
+<div id="toast-stack"></div>
+<div class="tour-progress" id="tourProgress" style="width:0%; display:none;"></div>
+<div class="self-check-panel" id="selfCheckPanel" style="display:none;">
+  <div class="self-check-head">
+    <h4>🧪 Runtime Self-Check</h4>
+    <button class="self-check-close" onclick="toggleSelfCheck(false)">Close</button>
+  </div>
+  <div class="self-check-note">Hidden panel. Press <b>Ctrl + Shift + J</b> any time to open this check for function health.</div>
+  <button class="self-check-run" onclick="runSelfCheck()">Run function check</button>
+  <div class="self-check-list" id="selfCheckList"></div>
+</div>
+
+<!-- ============ LANDING ============ -->
+<section class="screen active" id="screen-landing">
+  <nav class="nav">
+    <div class="brand"><span class="ripple-pulse"><span class="core"></span></span> JalSuraksha</div>
+    <div class="nav-links">
+      <a href="#features-sec">Platform</a>
+      <a href="#roles-sec">Who it's for</a>
+      <a href="#ai-sec">AI Intelligence</a>
+      <a href="#showcase-sec">Impact Wall</a>
+    </div>
+    <div class="nav-cta">
+      <button class="btn btn-ghost" onclick="goTo('auth')">Log in</button>
+      <button class="btn btn-primary" onclick="goTo('auth')">Get started →</button>
+    </div>
+  </nav>
+
+  <div class="hero">
+    <div>
+      <div class="hero-eyebrow"><span class="ripple-pulse" style="width:8px;height:8px;color:var(--ocean-mid);"><span class="core"></span></span> Ministry of Health & Family Welfare • National Water-Borne Disease Surveillance System</div>
+      <h1>Stop Outbreaks<br>Before They Start.</h1>
+      <p class="lead">JalSuraksha fuses ASHA field reports, water quality sensors, rainfall data, and hospital signals into one AI intelligence layer — forecasting water-borne outbreaks before the first cluster forms.</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary" onclick="goTo('auth')">Enter Command Center →</button>
+        <button class="btn btn-ghost" onclick="startResponseTourFromLanding()">⚡ Open impact walkthrough</button>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><b>702</b><span>Districts monitored</span></div>
+        <div class="hero-stat"><b>91.4%</b><span>Forecast accuracy</span></div>
+        <div class="hero-stat"><b>4.2 days</b><span>Average early warning</span></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-orb"></div>
+      <div class="float-card fc-1"><span class="fc-dot" style="background:var(--coral)"></span>Cholera risk rising — Purnia</div>
+      <div class="float-card fc-2"><span class="fc-dot" style="background:var(--mint)"></span>Water source verified safe</div>
+      <div class="float-card fc-3"><span class="fc-dot" style="background:var(--amber)"></span>Ambulance dispatched · 6 min</div>
+    </div>
+  </div>
+
+  <div class="section" id="features-sec">
+    <div class="section-head">
+      <div class="section-eyebrow">Platform</div>
+      <h2>One system, every layer of response</h2>
+      <p>From a citizen's symptom report to a national policy decision — one continuous intelligence pipeline.</p>
+    </div>
+    <div class="feature-grid">
+      <div class="feature-card"><div class="feature-icon" style="background:var(--aqua-soft);">📡</div><h3>Live Command Centers</h3><p>District, state and national dashboards with real-time outbreak, hospital and resource monitoring.</p></div>
+      <div class="feature-card"><div class="feature-icon" style="background:var(--coral-soft);">🧠</div><h3>Multi-Agent AI</h3><p>Nine specialist AI agents collaborate — epidemiology, climate, water quality, logistics and policy.</p></div>
+      <div class="feature-card"><div class="feature-icon" style="background:var(--mint-soft);">🗺️</div><h3>GIS Intelligence</h3><p>Live risk maps, flood layers, hotspots and ambulance tracking with timeline replay.</p></div>
+      <div class="feature-card"><div class="feature-icon" style="background:var(--amber-soft);">🌀</div><h3>Digital Twin</h3><p>A simulated model of every district — test "what if" scenarios before they happen.</p></div>
+      <div class="feature-card"><div class="feature-icon" style="background:var(--aqua-soft);">🎥</div><h3>Video Intelligence</h3><p>AI-assisted detection of contamination, flooding and unsafe sanitation from field footage.</p></div>
+      <div class="feature-card"><div class="feature-icon" style="background:var(--coral-soft);">🚑</div><h3>Emergency Response</h3><p>Ambulance deployment, mobile clinics and awareness campaigns recommended in real time.</p></div>
+      <div class="feature-card"><div class="feature-icon" style="background:var(--mint-soft);">💊</div><h3>Medical Logistics</h3><p>Medicine and vaccine demand forecasting with automatic stock redistribution.</p></div>
+      <div class="feature-card"><div class="feature-icon" style="background:var(--amber-soft);">🗣️</div><h3>Built for everyone</h3><p>Offline-first, voice-enabled, multi-language — works on a feature phone in a flooded village.</p></div>
+    </div>
+  </div>
+
+  <div class="section" id="roles-sec" style="padding-top:0;">
+    <div class="section-head">
+      <div class="section-eyebrow">Who it's for</div>
+      <h2>Seven roles, one shared truth</h2>
+      <p>Choose a role at login — the interface adapts to what that person needs to see and do.</p>
+    </div>
+    <div class="role-strip">
+      <div class="role-pill" onclick="goTo('auth');selectRole('citizen')"><span class="emoji">🧑‍🤝‍🧑</span><span>Citizen</span></div>
+      <div class="role-pill" onclick="goTo('auth');selectRole('asha')"><span class="emoji">🩺</span><span>ASHA Worker</span></div>
+      <div class="role-pill" onclick="goTo('auth');selectRole('medical')"><span class="emoji">⚕️</span><span>Medical Officer</span></div>
+      <div class="role-pill" onclick="goTo('auth');selectRole('phc')"><span class="emoji">🏥</span><span>PHC Admin</span></div>
+      <div class="role-pill" onclick="goTo('auth');selectRole('district')"><span class="emoji">🏙️</span><span>District Officer</span></div>
+      <div class="role-pill" onclick="goTo('auth');selectRole('state')"><span class="emoji">🗺️</span><span>State Officer</span></div>
+      <div class="role-pill" onclick="goTo('auth');selectRole('national')"><span class="emoji">🇮🇳</span><span>National Admin</span></div>
+    </div>
+  </div>
+
+  <div class="section" id="ai-sec" style="background:linear-gradient(180deg,#fff,var(--foam)); padding-top:0;">
+    <div class="section-head">
+      <div class="section-eyebrow">AI Intelligence</div>
+      <h2>Every prediction explains itself</h2>
+      <p>No black boxes. Officers see the evidence, confidence and reasoning behind every risk score before acting.</p>
+    </div>
+    <div style="max-width:720px;margin:0 auto;" class="card">
+      <div class="card-head"><h3>🧬 Sample Prediction — Purnia District</h3><span class="tag tag-high">High Risk</span></div>
+      <div class="explain-grid">
+        <div class="explain-metric"><b>78%</b><span>Outbreak risk score</span></div>
+        <div class="explain-metric"><b>91%</b><span>AI confidence</span></div>
+      </div>
+      <p style="font-size:13px;color:var(--mist);line-height:1.6;">Rising diarrheal case reports near Kosi riverbank, combined with 3-day rainfall spike and unverified water source — Epidemiologist AI and Climate AI both flag convergence toward cholera risk.</p>
+    </div>
+  </div>
+
+  <div class="section" id="showcase-sec" style="padding-top:0;">
+    <div class="section-head">
+      <div class="section-eyebrow">SIH Impact Wall</div>
+      <h2>Live Video + Live Location Command Wall</h2>
+      <p>Built to feel real during SIH judging: moving field cameras, pinpoint locations, and instant action cards in one glance.</p>
+    </div>
+    <div class="showcase-grid">
+      <div class="showcase-map-card">
+        <div class="showcase-head"><h3>🗺️ Live Location Monitor</h3><span class="muted">Real map frame + active units</span></div>
+        <div class="map-embed-shell">
+          <iframe title="Purnia live map" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=87.20%2C25.64%2C87.52%2C25.90&layer=mapnik&marker=25.78%2C87.47"></iframe>
+        </div>
+        <div class="live-location-list">
+          <div class="live-location-row"><b>AMB-07</b><span class="tag tag-low">Moving · ETA 06 min</span></div>
+          <div class="live-location-row"><b>Mobile Clinic 3</b><span class="tag tag-med">Setting up · Rampur Kothi</span></div>
+          <div class="live-location-row"><b>Water Team WT-02</b><span class="tag tag-high">High-risk point reached</span></div>
+        </div>
+      </div>
+     
+    </div>
+  </div>
+
+  <footer class="landing-footer">
+    JalSuraksha is an AI-powered water-borne disease surveillance and response platform designed to support early detection, rapid decision-making, and coordinated public health action across India.
+  </footer>
+</section>
+
+<!-- ============ AUTH ============ -->
+<section class="screen" id="screen-auth">
+  <a class="back-link" onclick="goTo('landing')">← Back to home</a>
+  <div class="auth-card">
+    <div class="auth-aside">
+      <div>
+        <div class="brand" style="margin-bottom:30px;"><span class="ripple-pulse"><span class="core"></span></span> JalSuraksha</div>
+        <h3>Every second saved in detection is a life protected downstream.</h3>
+        <p>Sign in to access your role's command center — from a single village survey to national-level policy intelligence.</p>
+      </div>
+      <div class="auth-quote">"The earliest warning in the last cholera season came four days before the first hospital admission." — District Health Officer, simulated case study</div>
+    </div>
+    <div class="auth-main">
+      <div class="auth-tabs">
+        <div class="auth-tab active" id="tab-login" onclick="setAuthTab('login')">Log in</div>
+        <div class="auth-tab" id="tab-signup" onclick="setAuthTab('signup')">Sign up</div>
+        <div class="auth-tab" id="tab-forgot" onclick="setAuthTab('forgot')">Forgot password</div>
+      </div>
+
+      <div id="auth-login">
+        <div class="field"><label>Select your role</label>
+          <div class="role-grid" id="roleGrid"></div>
+        </div>
+        <div class="field"><label>Email or Phone</label><input type="text" placeholder="you@jalsuraksha.gov.in"></div>
+        <div class="field"><label>Password</label>
+          <div class="pw-wrap"><input type="password" id="pwField" placeholder="••••••••"><button class="pw-toggle" onclick="togglePw()">SHOW</button></div>
+        </div>
+        <div class="row-between">
+          <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" checked> Remember me</label>
+          <a onclick="setAuthTab('forgot')" style="font-weight:700;color:var(--ocean-mid);">Forgot password?</a>
+        </div>
+        <button class="auth-submit" onclick="login()">Log in to Command Center →</button>
+        <button class="auth-demo" onclick="demoLogin()">⚡ Skip with Demo Login</button>
+      </div>
+
+      <div id="auth-signup" style="display:none;">
+        <div class="form-grid">
+          <div class="field"><label>Full name</label><input type="text" placeholder="Anjali Kumari"></div>
+          <div class="field"><label>Phone number</label><input type="text" placeholder="+91 9XXXXXXXXX"></div>
+        </div>
+        <div class="field"><label>Email</label><input type="text" placeholder="you@example.com"></div>
+        <div class="field"><label>Select your role</label>
+          <div class="role-grid" id="roleGrid2"></div>
+        </div>
+        <div class="field"><label>Create password</label><input type="password" placeholder="••••••••"></div>
+        <button class="auth-submit" onclick="demoLogin()">Create account →</button>
+      </div>
+
+      <div id="auth-forgot" style="display:none;">
+        <p style="font-size:13.5px;color:var(--mist);margin-bottom:16px;">Enter your registered email or phone and we'll send a reset link.</p>
+        <div class="field"><label>Email or Phone</label><input type="text" placeholder="you@jalsuraksha.gov.in"></div>
+        <button class="auth-submit" onclick="toast('Password reset','Reset link sent (simulated).')">Send reset link</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ APP SHELL ============ -->
+<section class="screen" id="screen-app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><span class="ripple-pulse"><span class="core"></span></span> JalSuraksha</div>
+    <div id="sideNav"></div>
+    <div class="sidebar-foot">
+      <div class="role-badge-side">
+        <div class="avatar-dot" id="avatarInit">C</div>
+        <div>
+          <div style="font-weight:700;" id="sideRoleName">Citizen</div>
+          <div style="opacity:.6;font-size:11px;cursor:pointer;" onclick="goTo('landing')">Sign out</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main-col">
+    <div class="topbar">
+      <div>
+        <h1 id="viewTitle">Citizen Home</h1>
+        <div class="topbar-sub" id="viewSub">Report symptoms, check advisories, stay protected</div>
+      </div>
+      <div class="topbar-actions">
+        <div class="icon-btn">🔔<span class="badge-dot"></span></div>
+        <div class="icon-btn">🌐</div>
+        <button class="demo-btn" onclick="runResponseTour()">⚡ Launch Response Tour</button>
+      </div>
+    </div>
+    <div class="content" id="content"></div>
+  </div>
+</section>
+
+<script>
+/* ================= DATA ================= */
+const ROLES = [
+  {id:'citizen', label:'Citizen', emoji:'🧑‍🤝‍🧑'},
+  {id:'asha', label:'ASHA Worker', emoji:'🩺'},
+  {id:'medical', label:'Medical Officer', emoji:'⚕️'},
+  {id:'phc', label:'PHC Administrator', emoji:'🏥'},
+  {id:'district', label:'District Health Officer', emoji:'🏙️'},
+  {id:'state', label:'State Health Officer', emoji:'🗺️'},
+  {id:'national', label:'National Administrator', emoji:'🇮🇳'},
+];
+
+const NAV = {
+  citizen:[{v:'citizen-home',ic:'🏠',l:'Home'},{v:'citizen-report',ic:'📝',l:'Report Symptoms'},{v:'citizen-alerts',ic:'⚠️',l:'Health Alerts'},{v:'citizen-copilot',ic:'💬',l:'AI Health Guide'}],
+  asha:[{v:'asha-home',ic:'🏠',l:'Daily Tasks'},{v:'asha-survey',ic:'📋',l:'Household Survey'},{v:'asha-sync',ic:'🔄',l:'Sync & Offline'}],
+  medical:[{v:'district-home',ic:'🏙️',l:'District Overview'},{v:'hospital-intel',ic:'🏥',l:'Hospital Intelligence'},{v:'ai-prediction',ic:'🧠',l:'AI Prediction Center'}],
+  phc:[{v:'district-home',ic:'🏙️',l:'District Overview'},{v:'logistics',ic:'💊',l:'Medical Logistics'},{v:'hospital-intel',ic:'🏥',l:'Hospital Intelligence'}],
+  district:[{v:'district-home',ic:'🏙️',l:'Command Center'},{v:'ai-prediction',ic:'🧠',l:'AI Prediction Center'},{v:'gis',ic:'🗺️',l:'GIS Intelligence'},{v:'digital-twin',ic:'🌀',l:'Digital Twin'},{v:'video-intel',ic:'🎥',l:'Video Intelligence'},{v:'logistics',ic:'💊',l:'Medical Logistics'},{v:'hospital-intel',ic:'🏥',l:'Hospital Intelligence'},{v:'copilot',ic:'💬',l:'AI Copilot'}],
+  state:[{v:'state-home',ic:'🗺️',l:'State Dashboard'},{v:'ai-prediction',ic:'🧠',l:'AI Prediction Center'},{v:'gis',ic:'🗺️',l:'GIS Intelligence'},{v:'logistics',ic:'💊',l:'Medical Logistics'},{v:'copilot',ic:'💬',l:'AI Copilot'}],
+  national:[{v:'national-home',ic:'🇮🇳',l:'National Dashboard'},{v:'ai-prediction',ic:'🧠',l:'AI Prediction Center'},{v:'digital-twin',ic:'🌀',l:'Digital Twin'},{v:'gis',ic:'🗺️',l:'GIS Intelligence'},{v:'model-monitor',ic:'📈',l:'AI Model Monitoring'},{v:'copilot',ic:'💬',l:'AI Copilot'}],
+};
+
+const TITLES = {
+  'citizen-home':['Citizen Home','Report symptoms, check advisories, stay protected'],
+  'citizen-report':['Report Symptoms','Tell us how you feel — takes under a minute'],
+  'citizen-alerts':['Health Alerts','Advisories for your area'],
+  'citizen-copilot':['AI Health Guide','Ask about symptoms, water safety or nearby care'],
+  'asha-home':["Today's Tasks",'6 households remaining in Ward 4'],
+  'asha-survey':['Household Survey','Record symptoms, water source and location'],
+  'asha-sync':['Sync & Offline Storage','12 records queued for upload'],
+  'district-home':['District Command Center','Purnia District · Live monitoring'],
+  'state-home':['State Dashboard','Bihar · District performance & resources'],
+  'national-home':['National Dashboard','India · Cross-state risk intelligence'],
+  'ai-prediction':['AI Prediction Center','Nine specialist agents · explainable forecasts'],
+  'digital-twin':['National Digital Twin','Simulate rainfall, flooding and disease spread'],
+  'gis':['GIS Command Center','Live risk map · hotspots · resource tracking'],
+  'video-intel':['Video Intelligence','AI-assisted field footage monitoring'],
+  'hospital-intel':['Hospital Intelligence','Bed, ICU and workload forecasting'],
+  'logistics':['Medical Logistics','Medicine & vaccine forecasting'],
+  'model-monitor':['AI Model Monitoring','Accuracy, drift and retraining status'],
+  'copilot':['AI Copilot','Ask anything about the current situation'],
+};
+
+const DISTRICTS = [
+  {name:'Purnia', state:'Bihar', risk:78, cases:214, trend:'up'},
+  {name:'Katihar', state:'Bihar', risk:64, cases:132, trend:'up'},
+  {name:'Cuttack', state:'Odisha', risk:52, cases:88, trend:'flat'},
+  {name:'Guwahati', state:'Assam', risk:41, cases:55, trend:'down'},
+  {name:'Varanasi', state:'Uttar Pradesh', risk:59, cases:97, trend:'up'},
+  {name:'Kozhikode', state:'Kerala', risk:33, cases:29, trend:'down'},
+];
+
+const VILLAGES = [
+  {name:'Rampur Kothi', risk:82, pop:3100, water:'Unverified'},
+  {name:'Simra Bazaar', risk:71, pop:2400, water:'Contaminated'},
+  {name:'Dhamdaha', risk:55, pop:5200, water:'Verified safe'},
+  {name:'Baisi', risk:38, pop:1800, water:'Verified safe'},
+  {name:'Banmankhi', risk:63, pop:4100, water:'Unverified'},
+];
+
+const AGENTS = [
+  {name:'Epidemiologist AI', emoji:'🧬', color:'#EF6F6C', bg:'#FDE7E6', msg:'Diarrheal case clustering detected within 2km of Kosi riverbank over past 72 hours.'},
+  {name:'Climate AI', emoji:'🌧️', color:'#0F8FB8', bg:'#CFF3F1', msg:'118mm rainfall in 48h — 3.4x seasonal average. Flood probability elevated.'},
+  {name:'Water Quality AI', emoji:'💧', color:'#3FC1C9', bg:'#CFF3F1', msg:'2 of 6 tested sources show coliform levels above safe threshold.'},
+  {name:'Resource Planner AI', emoji:'📦', color:'#F2B84B', bg:'#FDF2DE', msg:'ORS and chlorine tablet stock in Purnia PHC sufficient for 6 days at current burn rate.'},
+  {name:'Hospital AI', emoji:'🏥', color:'#2FBF9F', bg:'#DFF6EF', msg:'Bed occupancy projected to reach 84% within 4 days if trend continues.'},
+  {name:'Logistics AI', emoji:'🚚', color:'#0B6E8C', bg:'#CFF3F1', msg:'Nearest mobile clinic can reach Rampur Kothi in 38 minutes via NH-107.'},
+  {name:'Emergency AI', emoji:'🚨', color:'#EF6F6C', bg:'#FDE7E6', msg:'Recommends pre-positioning 1 ambulance and 1 water-testing team in Ward 4.'},
+  {name:'Explainability AI', emoji:'🔍', color:'#6C8898', bg:'#F3FAFB', msg:'All contributing signals verified against 3 independent data sources.'},
+  {name:'Policy Advisor AI', emoji:'📜', color:'#073B4C', bg:'#E1EEF1', msg:'Suggests issuing a boil-water advisory for Ward 4 within 24 hours.'},
+];
+
+let currentRole = 'citizen';
+let authTab = 'login';
+
+/* ================= NAV / SCREENS ================= */
+function goTo(screen){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+screen).classList.add('active');
+  window.scrollTo(0,0);
+}
+function selectRole(id){
+  currentRole = id;
+  document.querySelectorAll('.role-opt').forEach(el=>el.classList.toggle('selected', el.dataset.role===id));
+}
+function buildRoleGrid(containerId){
+  const c = document.getElementById(containerId);
+  c.innerHTML = ROLES.map(r=>`<button class="role-opt${r.id===currentRole?' selected':''}" data-role="${r.id}" onclick="selectRole('${r.id}')">${r.emoji} ${r.label}</button>`).join('');
+}
+buildRoleGrid('roleGrid'); buildRoleGrid('roleGrid2');
+
+function setAuthTab(tab){
+  authTab = tab;
+  ['login','signup','forgot'].forEach(t=>{
+    document.getElementById('tab-'+t).classList.toggle('active', t===tab);
+    document.getElementById('auth-'+t).style.display = (t===tab)?'block':'none';
+  });
+}
+function togglePw(){
+  const f = document.getElementById('pwField');
+  f.type = f.type==='password' ? 'text' : 'password';
+}
+function login(){ enterApp(); }
+function demoLogin(){ enterApp(); }
+
+function enterApp(){
+  goTo('app');
+  const roleObj = ROLES.find(r=>r.id===currentRole);
+  document.getElementById('sideRoleName').textContent = roleObj.label;
+  document.getElementById('avatarInit').textContent = roleObj.label[0];
+  renderSideNav();
+  const firstView = NAV[currentRole][0].v;
+  showView(firstView);
+}
+
+function renderSideNav(){
+  const items = NAV[currentRole];
+  const groupLabel = {citizen:'Citizen App', asha:'Field App', medical:'District Ops', phc:'PHC Ops', district:'District Ops', state:'State Ops', national:'National Ops'}[currentRole];
+  let html = `<div class="side-section-label">${groupLabel}</div>`;
+  html += items.map(i=>`<div class="side-link" data-view="${i.v}" onclick="showView('${i.v}')"><span class="ic">${i.ic}</span>${i.l}</div>`).join('');
+  document.getElementById('sideNav').innerHTML = html;
+}
+
+function showView(view){
+  document.querySelectorAll('.side-link').forEach(el=>el.classList.toggle('active', el.dataset.view===view));
+  const t = TITLES[view] || [view,''];
+  document.getElementById('viewTitle').textContent = t[0];
+  document.getElementById('viewSub').textContent = t[1];
+  document.getElementById('content').innerHTML = renderView(view);
+  afterRender(view);
+  document.getElementById('sidebar').classList.remove('open');
+  currentView = view;
+}
+let currentView = null;
+
+/* ================= VIEW RENDERERS ================= */
+function riskTag(r){
+  if(r>=65) return `<span class="tag tag-high">● High ${r}</span>`;
+  if(r>=40) return `<span class="tag tag-med">● Medium ${r}</span>`;
+  return `<span class="tag tag-low">● Low ${r}</span>`;
+}
+function riskColor(r){ return r>=65?'var(--coral)':r>=40?'var(--amber)':'var(--mint)'; }
+
+function renderView(view){
+  switch(view){
+    case 'citizen-home': return citizenHome();
+    case 'citizen-report': return citizenReport();
+    case 'citizen-alerts': return citizenAlerts();
+    case 'citizen-copilot': return copilotView('citizen');
+    case 'asha-home': return ashaHome();
+    case 'asha-survey': return ashaSurvey();
+    case 'asha-sync': return ashaSync();
+    case 'district-home': return districtHome();
+    case 'state-home': return stateHome();
+    case 'national-home': return nationalHome();
+    case 'ai-prediction': return aiPrediction();
+    case 'digital-twin': return digitalTwin();
+    case 'gis': return gisView();
+    case 'video-intel': return videoIntel();
+    case 'hospital-intel': return hospitalIntel();
+    case 'logistics': return logisticsView();
+    case 'model-monitor': return modelMonitor();
+    case 'copilot': return copilotView('official');
+    default: return '<div class="card">View coming soon.</div>';
+  }
+}
+
+function citizenHome(){
+  return `
+  <div class="kpi-row">
+    <div class="kpi-card"><div class="kpi-top"><div class="kpi-icon" style="background:var(--mint-soft);">💧</div></div><div class="kpi-val">Safe</div><div class="kpi-label">Your area's water status</div></div>
+    <div class="kpi-card"><div class="kpi-top"><div class="kpi-icon" style="background:var(--amber-soft);">⚠️</div></div><div class="kpi-val">2</div><div class="kpi-label">Active advisories nearby</div></div>
+    <div class="kpi-card"><div class="kpi-top"><div class="kpi-icon" style="background:var(--aqua-soft);">🏥</div></div><div class="kpi-val">1.2 km</div><div class="kpi-label">Nearest PHC</div></div>
+    <div class="kpi-card"><div class="kpi-top"><div class="kpi-icon" style="background:var(--coral-soft);">💉</div></div><div class="kpi-val">1</div><div class="kpi-label">Vaccination due</div></div>
+  </div>
+  <div class="grid-2">
+    <div class="stack">
+      <div class="card">
+        <div class="card-head"><h3>🏥 Nearby Facilities</h3><span class="muted">Sorted by distance</span></div>
+        <div class="list-row"><div class="list-left"><div class="list-icon" style="background:var(--aqua-soft);">🏥</div><div><div class="list-title">Purnia PHC</div><div class="list-sub">1.2 km · Open now</div></div></div><span class="tag tag-low">Open</span></div>
+        <div class="list-row"><div class="list-left"><div class="list-icon" style="background:var(--aqua-soft);">🏨</div><div><div class="list-title">Sadar District Hospital</div><div class="list-sub">4.6 km · 24/7</div></div></div><span class="tag tag-low">Open</span></div>
+        <div class="list-row"><div class="list-left"><div class="list-icon" style="background:var(--aqua-soft);">💉</div><div><div class="list-title">Ward 4 Vaccination Camp</div><div class="list-sub">0.8 km · Sat & Sun, 9am–2pm</div></div></div><span class="tag tag-med">Weekend only</span></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>📋 Your Recent Reports</h3></div>
+        <div class="list-row"><div class="list-left"><div class="list-icon" style="background:var(--mint-soft);">✅</div><div><div class="list-title">Symptom check — Mild fever</div><div class="list-sub">2 days ago · Resolved, no action needed</div></div></div></div>
+      </div>
+    </div>
+    <div class="stack">
+      <button class="sos-btn" onclick="toast('SOS sent','Your location and emergency request has been sent to the nearest response team (simulated).')">🆘 Emergency SOS</button>
+      <div class="card">
+        <div class="card-head"><h3>💧 Water Safety Advisory</h3></div>
+        <p style="font-size:13px;color:var(--mist);line-height:1.6;">Boil drinking water before use in Ward 3 &amp; 4 until further notice. Community hand pump #12 flagged for testing.</p>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>🌐 Language</h3></div>
+        <div class="pill-select">
+          <button class="pill-opt active">English</button><button class="pill-opt">हिन्दी</button><button class="pill-opt">বাংলা</button><button class="pill-opt">🎙️ Voice</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function citizenReport(){
+  return `
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-head"><h3>📝 Symptom Reporting</h3><span class="muted">Works offline</span></div>
+      <div class="form-grid">
+        <div class="field"><label>Full name</label><input placeholder="Optional"></div>
+        <div class="field"><label>Age</label><input placeholder="e.g. 34"></div>
+      </div>
+      <div class="field"><label>Symptoms</label>
+        <div class="pill-select">
+          <button class="pill-opt active">Diarrhea</button><button class="pill-opt">Fever</button><button class="pill-opt">Vomiting</button><button class="pill-opt">Stomach pain</button><button class="pill-opt">Dehydration</button>
+        </div>
+      </div>
+      <div class="field"><label>Since when?</label><select><option>Today</option><option>2–3 days</option><option>Over a week</option></select></div>
+      <div class="field"><label>Water source used</label><select><option>Piped supply</option><option>Hand pump / borewell</option><option>Open well</option><option>River / pond</option></select></div>
+      <div class="row-between"><span>📍 Use current GPS location</span><div class="switch on"></div></div>
+      <div class="row-between"><span>🎙️ Add voice note instead of typing</span><div class="switch"></div></div>
+      <button class="btn-block auth-submit" onclick="toast('Report submitted','AI Health Guidance generated — see recommendation below.')">Submit report →</button>
+    </div>
+    <div class="stack">
+      <div class="card">
+        <div class="card-head"><h3>🤖 AI Health Guidance</h3></div>
+        <p style="font-size:13px;color:var(--mist);line-height:1.6;">Based on similar reports nearby, this pattern is consistent with mild water-borne illness. Drink oral rehydration solution, avoid untreated water, and visit Purnia PHC if symptoms persist beyond 24 hours.</p>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>📴 Offline Reporting</h3></div>
+        <p style="font-size:13px;color:var(--mist);">No signal? Your report is saved on this device and syncs automatically once connected — or dial <b>*123#</b> to report via SMS/IVR.</p>
+      </div>
+    </div>
+  </div>`;
+}
+
+function citizenAlerts(){
+  const alerts = [
+    {t:'Boil-water advisory', a:'Ward 3 & 4, Purnia', lvl:'high'},
+    {t:'Seasonal flu awareness', a:'District-wide', lvl:'med'},
+    {t:'Vaccination camp reminder', a:'Ward 4', lvl:'low'},
+  ];
+  return `<div class="card">
+    <div class="card-head"><h3>⚠️ Active Health Alerts</h3></div>
+    ${alerts.map(a=>`<div class="list-row"><div class="list-left"><div class="list-icon" style="background:${a.lvl==='high'?'var(--coral-soft)':a.lvl==='med'?'var(--amber-soft)':'var(--mint-soft)'};">${a.lvl==='high'?'⚠️':a.lvl==='med'?'🌡️':'💉'}</div><div><div class="list-title">${a.t}</div><div class="list-sub">${a.a}</div></div></div><span class="tag ${a.lvl==='high'?'tag-high':a.lvl==='med'?'tag-med':'tag-low'}">${a.lvl}</span></div>`).join('')}
+  </div>`;
+}
+
+function ashaHome(){
+  return `
+  <div class="kpi-row">
+    <div class="kpi-card"><div class="kpi-val">14</div><div class="kpi-label">Households today</div></div>
+    <div class="kpi-card"><div class="kpi-val">8</div><div class="kpi-label">Completed</div></div>
+    <div class="kpi-card"><div class="kpi-val">6</div><div class="kpi-label">Remaining</div></div>
+    <div class="kpi-card"><div class="kpi-val">2</div><div class="kpi-label">Flagged for follow-up</div></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>📋 Today's Household List — Ward 4</h3></div>
+    <table class="table-simple"><thead><tr><th>Household</th><th>Members</th><th>Status</th><th></th></tr></thead><tbody>
+    <tr><td>Rampur Kothi #14</td><td>5</td><td><span class="tag tag-high">Flagged</span></td><td><button class="pill-opt" onclick="showView('asha-survey')">Open →</button></td></tr>
+    <tr><td>Rampur Kothi #15</td><td>3</td><td><span class="tag tag-low">Visited</span></td><td><button class="pill-opt" onclick="showView('asha-survey')">Open →</button></td></tr>
+    <tr><td>Simra Bazaar #02</td><td>7</td><td><span class="tag tag-med">Pending</span></td><td><button class="pill-opt" onclick="showView('asha-survey')">Open →</button></td></tr>
+    </tbody></table>
+  </div>`;
+}
+
+function ashaSurvey(){
+  return `<div class="grid-2">
+    <div class="card">
+      <div class="card-head"><h3>📋 Household Survey</h3></div>
+      <div class="form-grid">
+        <div class="field"><label>Household ID</label><input value="RK-014"></div>
+        <div class="field"><label>Members surveyed</label><input value="5"></div>
+      </div>
+      <div class="field"><label>Symptoms observed</label>
+        <div class="pill-select"><button class="pill-opt active">Diarrhea</button><button class="pill-opt">Fever</button><button class="pill-opt">None</button></div>
+      </div>
+      <div class="field"><label>Water source</label><select><option>Hand pump</option><option>Open well</option><option>Piped</option></select></div>
+      <div class="row-between"><span>📸 Attach photo of water source</span><button class="pill-opt">Upload</button></div>
+      <div class="row-between"><span>🎙️ Voice note</span><button class="pill-opt">Record</button></div>
+      <div class="row-between"><span>📍 GPS location</span><span class="muted">25.78°N, 87.47°E</span></div>
+      <button class="btn-block auth-submit" onclick="toast('Survey saved','Stored offline — will sync automatically when connected.')">Save survey →</button>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>🔄 Sync Status</h3></div>
+      <p style="font-size:13px;color:var(--mist);">3 surveys saved on this device, pending sync. Automatic sync will resume when network is available.</p>
+      <div style="margin-top:16px;" class="list-row"><span>Signal</span><span class="tag tag-med">Weak — offline mode</span></div>
+    </div>
+  </div>`;
+}
+
+function ashaSync(){
+  return `<div class="card">
+    <div class="card-head"><h3>🔄 Offline Records Pending Sync</h3><span class="muted">12 records</span></div>
+    <table class="table-simple"><thead><tr><th>Record</th><th>Type</th><th>Captured</th><th>Status</th></tr></thead><tbody>
+    <tr><td>RK-014</td><td>Household survey</td><td>Today, 9:14am</td><td><span class="tag tag-med">Queued</span></td></tr>
+    <tr><td>RK-015</td><td>Household survey</td><td>Today, 9:40am</td><td><span class="tag tag-med">Queued</span></td></tr>
+    <tr><td>Photo — Hand pump #12</td><td>Water source photo</td><td>Today, 10:02am</td><td><span class="tag tag-med">Queued</span></td></tr>
+    </tbody></table>
+    <button class="btn-block auth-submit" style="margin-top:16px;" onclick="toast('Sync complete','All 12 records uploaded successfully (simulated).')">Force sync now</button>
+  </div>`;
+}
+
+function districtHome(){
+  return `
+  <div class="kpi-row">
+    <div class="kpi-card"><div class="kpi-top"><div class="kpi-icon" style="background:var(--coral-soft);">📈</div><span class="kpi-trend trend-up">↑ 18%</span></div><div class="kpi-val">214</div><div class="kpi-label">Active suspected cases</div></div>
+    <div class="kpi-card"><div class="kpi-top"><div class="kpi-icon" style="background:var(--amber-soft);">🏥</div><span class="kpi-trend trend-up">↑ 6%</span></div><div class="kpi-val">71%</div><div class="kpi-label">Hospital bed occupancy</div></div>
+    <div class="kpi-card"><div class="kpi-top"><div class="kpi-icon" style="background:var(--mint-soft);">💊</div><span class="kpi-trend trend-down">↓ 3%</span></div><div class="kpi-val">6 days</div><div class="kpi-label">Medicine stock runway</div></div>
+    <div class="kpi-card"><div class="kpi-top"><div class="kpi-icon" style="background:var(--aqua-soft);">🚑</div><span class="kpi-trend trend-down">↓ 2 min</span></div><div class="kpi-val">14 min</div><div class="kpi-label">Avg ambulance response</div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-head"><h3>📊 Case Trend — 14 days</h3></div>
+      <canvas id="chartDistrictTrend" height="140"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>🏘️ Village Risk Monitor</h3></div>
+      ${VILLAGES.map(v=>`<div class="list-row"><div class="list-left"><div class="list-icon" style="background:${riskColor(v.risk)}22;">🏘️</div><div><div class="list-title">${v.name}</div><div class="list-sub">Pop. ${v.pop.toLocaleString()} · ${v.water}</div></div></div>${riskTag(v.risk)}</div>`).join('')}
+    </div>
+  </div>
+  <div style="height:20px;"></div>
+  <div class="card">
+    <div class="card-head"><h3>🔔 Live Alert Feed</h3><span class="muted">Auto-refreshing</span></div>
+    <div class="list-row"><div class="list-left"><div class="list-icon" style="background:var(--coral-soft);">⚠️</div><div><div class="list-title">Cluster of 6 diarrheal cases reported — Rampur Kothi</div><div class="list-sub">4 minutes ago · Epidemiologist AI</div></div></div><span class="tag tag-high">New</span></div>
+    <div class="list-row"><div class="list-left"><div class="list-icon" style="background:var(--amber-soft);">🌧️</div><div><div class="list-title">Heavy rainfall alert issued for Kosi basin</div><div class="list-sub">22 minutes ago · Climate AI</div></div></div><span class="tag tag-med">Weather</span></div>
+    <div class="list-row"><div class="list-left"><div class="list-icon" style="background:var(--mint-soft);">✅</div><div><div class="list-title">Water source #12 tested and cleared</div><div class="list-sub">1 hour ago · Field Team</div></div></div><span class="tag tag-low">Resolved</span></div>
+  </div>`;
+}
+
+function stateHome(){
+  return `
+  <div class="kpi-row">
+    <div class="kpi-card"><div class="kpi-val">38</div><div class="kpi-label">Districts monitored</div></div>
+    <div class="kpi-card"><div class="kpi-val">6</div><div class="kpi-label">High-risk districts</div></div>
+    <div class="kpi-card"><div class="kpi-val">82%</div><div class="kpi-label">Avg hospital readiness</div></div>
+    <div class="kpi-card"><div class="kpi-val">4</div><div class="kpi-label">Districts with low medicine stock</div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-head"><h3>🏙️ District Performance</h3></div>
+      <canvas id="chartStateDistricts" height="150"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>📦 Resource Distribution</h3></div>
+      <canvas id="chartStateResources" height="150"></canvas>
+    </div>
+  </div>
+  <div style="height:20px;"></div>
+  <div class="card">
+    <div class="card-head"><h3>🚩 District Watchlist</h3></div>
+    <table class="table-simple"><thead><tr><th>District</th><th>Cases</th><th>Trend</th><th>Risk</th></tr></thead><tbody>
+    ${DISTRICTS.map(d=>`<tr><td>${d.name}</td><td>${d.cases}</td><td>${d.trend==='up'?'↑':d.trend==='down'?'↓':'→'}</td><td>${riskTag(d.risk)}</td></tr>`).join('')}
+    </tbody></table>
+  </div>`;
+}
+
+function nationalHome(){
+  const states = [{n:'Bihar',r:71},{n:'Odisha',r:52},{n:'Assam',r:44},{n:'Uttar Pradesh',r:59},{n:'Kerala',r:31},{n:'West Bengal',r:48},{n:'Jharkhand',r:56},{n:'Madhya Pradesh',r:39}];
+  return `
+  <div class="kpi-row">
+    <div class="kpi-card"><div class="kpi-val">28</div><div class="kpi-label">States monitored</div></div>
+    <div class="kpi-card"><div class="kpi-val">702</div><div class="kpi-label">Districts monitored</div></div>
+    <div class="kpi-card"><div class="kpi-val">9</div><div class="kpi-label">Elevated-risk states</div></div>
+    <div class="kpi-card"><div class="kpi-val">91.4%</div><div class="kpi-label">National forecast accuracy</div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-head"><h3>🇮🇳 State Risk Comparison</h3></div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;">
+        ${states.map(s=>`<div style="border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center;background:${riskColor(s.r)}14;"><div style="font-weight:700;font-size:12.5px;color:var(--ocean-deep);">${s.n}</div><div style="font-family:var(--font-mono);font-size:20px;margin-top:6px;color:${riskColor(s.r)};">${s.r}</div></div>`).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>🧠 AI Policy Recommendations</h3></div>
+      <div class="evidence-item">📜 Pre-position mobile water testing units in Bihar's Kosi basin districts ahead of monsoon peak.</div>
+      <div class="evidence-item">📜 Fast-track ORS and chlorine tablet redistribution to Odisha coastal PHCs.</div>
+      <div class="evidence-item">📜 Recommend joint UP–Bihar river-basin monitoring given cross-border water flow risk.</div>
+    </div>
+  </div>
+  <div style="height:20px;"></div>
+  <div class="card">
+    <div class="card-head"><h3>📊 National Disease Trend — 30 days</h3></div>
+    <canvas id="chartNationalTrend" height="120"></canvas>
+  </div>`;
+}
+
+function aiPrediction(){
+  return `
+  <div class="card" style="margin-bottom:20px;">
+    <div class="card-head"><h3>🤝 Multi-Agent Collaboration — Purnia District</h3><span class="muted">Live · updated 2 min ago</span></div>
+    <div class="agent-grid">
+      ${AGENTS.map(a=>`<div class="agent-card" style="--agent-color:${a.color};--agent-bg:${a.bg};"><div class="agent-top"><div class="agent-emoji">${a.emoji}</div><div><div class="agent-name">${a.name}</div><div class="agent-status"><span class="ripple-pulse"><span class="core"></span></span>Analyzing</div></div></div><div class="agent-msg">${a.msg}</div></div>`).join('')}
+    </div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-head"><h3>🎯 Outbreak Forecast — Explainable AI</h3><span class="tag tag-high">High Risk</span></div>
+      <div class="explain-box">
+        <div class="explain-grid">
+          <div class="explain-metric"><b>78%</b><span>Risk score</span></div>
+          <div class="explain-metric"><b>91%</b><span>Confidence</span></div>
+          <div class="explain-metric"><b>4.2 days</b><span>Time to likely onset</span></div>
+          <div class="explain-metric"><b>3</b><span>Independent sources</span></div>
+        </div>
+        <div style="font-weight:700;font-size:13px;color:var(--ocean-deep);margin:14px 0 8px;">Key evidence</div>
+        <div class="evidence-item">📈 6 new diarrheal cases reported within 2km in past 24h</div>
+        <div class="evidence-item">🌧️ 118mm rainfall in 48h — 3.4x seasonal average</div>
+        <div class="evidence-item">💧 2 of 6 water sources testing above safe coliform threshold</div>
+        <div class="evidence-item">🏥 PHC visit volume up 34% week-over-week</div>
+        <div style="font-weight:700;font-size:13px;color:var(--ocean-deep);margin:14px 0 8px;">Recommended actions</div>
+        <div class="evidence-item">✅ Issue boil-water advisory for Ward 3 & 4</div>
+        <div class="evidence-item">✅ Deploy mobile water-testing team within 24h</div>
+        <div class="evidence-item">✅ Pre-position ORS stock at Rampur Kothi sub-center</div>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="card">
+        <div class="card-head"><h3>📅 Forecast Timeline</h3></div>
+        <canvas id="chartForecastTimeline" height="140"></canvas>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>🌦️ Seasonal Outlook</h3></div>
+        <p style="font-size:13px;color:var(--mist);line-height:1.6;">Monsoon intensification expected over next 3 weeks. Historical pattern shows outbreak risk peaks 5–9 days after sustained rainfall above 80mm/48h.</p>
+      </div>
+    </div>
+  </div>`;
+}
+
+function digitalTwin(){
+  return `
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-head"><h3>🌀 What-if Simulation — Purnia District Twin</h3></div>
+      <div class="sim-slider-row"><label>Rainfall intensity <span id="valRain">120mm</span></label><input type="range" min="0" max="300" value="120" oninput="updateSim()"></div>
+      <div class="sim-slider-row"><label>PHC staffing level <span id="valStaff">100%</span></label><input type="range" min="20" max="100" value="100" oninput="updateSim()"></div>
+      <div class="sim-slider-row"><label>Vaccination coverage <span id="valVax">62%</span></label><input type="range" min="0" max="100" value="62" oninput="updateSim()"></div>
+      <div class="sim-slider-row"><label>Medicine supply delay (days) <span id="valDelay">0</span></label><input type="range" min="0" max="10" value="0" oninput="updateSim()"></div>
+      <button class="btn-block auth-submit" onclick="runSimulation()">▶ Run simulation</button>
+    </div>
+    <div class="stack">
+      <div class="card">
+        <div class="card-head"><h3>📉 Projected Outcome</h3></div>
+        <canvas id="chartTwin" height="150"></canvas>
+      </div>
+      <div class="card" id="twinInsight">
+        <div class="card-head"><h3>🧠 AI Interpretation</h3></div>
+        <p style="font-size:13px;color:var(--mist);">Adjust the parameters and run the simulation to see the Digital Twin's projected case load, hospital demand and recommended interventions.</p>
+      </div>
+    </div>
+  </div>`;
+}
+
+function gisView(){
+  const pins = [
+    {top:'28%',left:'22%',c:'var(--coral)'},{top:'42%',left:'58%',c:'var(--coral)'},
+    {top:'60%',left:'34%',c:'var(--amber)'},{top:'25%',left:'70%',c:'var(--mint)'},
+    {top:'70%',left:'62%',c:'var(--amber)'},{top:'50%',left:'20%',c:'var(--mint)'},
+    {top:'35%',left:'42%',c:'var(--coral)'},
+  ];
+  return `
+  <div class="card">
+    <div class="card-head"><h3>🗺️ Live Risk Map — Purnia District</h3><span class="muted">Illustrative view</span></div>
+    <div class="map-wrap">
+      <div class="map-grid-lines"></div>
+      ${pins.map(p=>`<div class="map-pin" style="top:${p.top};left:${p.left};background:${p.c};"></div>`).join('')}
+      <div class="map-search"><input placeholder="🔍 Search village, PHC, or hospital"></div>
+      <div class="map-layers">
+        <div style="font-weight:700;margin-bottom:6px;">Layers</div>
+        <div class="layer-row"><span>Disease hotspots</span><div class="switch on" onclick="this.classList.toggle('on')"></div></div>
+        <div class="layer-row"><span>Flood zones</span><div class="switch on" onclick="this.classList.toggle('on')"></div></div>
+        <div class="layer-row"><span>Rainfall</span><div class="switch" onclick="this.classList.toggle('on')"></div></div>
+        <div class="layer-row"><span>PHCs</span><div class="switch on" onclick="this.classList.toggle('on')"></div></div>
+        <div class="layer-row"><span>Water sources</span><div class="switch on" onclick="this.classList.toggle('on')"></div></div>
+        <div class="layer-row"><span>Ambulances</span><div class="switch" onclick="this.classList.toggle('on')"></div></div>
+      </div>
+      <div class="map-legend">
+        <div style="font-weight:700;">Risk level</div>
+        <div class="map-legend-row"><span style="width:10px;height:10px;border-radius:50%;background:var(--coral);display:inline-block;"></span>High</div>
+        <div class="map-legend-row"><span style="width:10px;height:10px;border-radius:50%;background:var(--amber);display:inline-block;"></span>Medium</div>
+        <div class="map-legend-row"><span style="width:10px;height:10px;border-radius:50%;background:var(--mint);display:inline-block;"></span>Low</div>
+      </div>
+    </div>
+    <div class="map-live-strip">
+      <div class="map-live-tile"><b>AMB-07</b><span>25.7812, 87.4698 · Moving to Ward 4</span></div>
+      <div class="map-live-tile"><b>Clinic Unit 3</b><span>25.7690, 87.4511 · Camp setup in 12 min</span></div>
+      <div class="map-live-tile"><b>Testing Team WT-02</b><span>25.7921, 87.4822 · Sample collection active</span></div>
+    </div>
+  </div>
+  <div style="height:20px;"></div>
+  <div class="grid-3">
+    <div class="card"><div class="card-head"><h3>⏱️ Timeline Replay</h3></div><input type="range" min="0" max="100" value="70"><p style="font-size:12px;color:var(--mist);margin-top:8px;">Replay the last 14 days of risk evolution across the district.</p></div>
+    <div class="card"><div class="card-head"><h3>🚑 Ambulance Tracking</h3></div><div class="list-row"><span>Unit AMB-07</span><span class="tag tag-low">En route · 6 min</span></div><div class="list-row"><span>Unit AMB-12</span><span class="tag tag-med">At PHC</span></div></div>
+    <div class="card"><div class="card-head"><h3>🚐 Mobile Clinic</h3></div><div class="list-row"><span>Clinic Unit 3</span><span class="tag tag-low">Deployed · Rampur Kothi</span></div></div>
+  </div>
+  <div style="height:20px;"></div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-head"><h3>🌍 Real Map Embed (Judge View)</h3><span class="muted">External live basemap</span></div>
+      <div class="map-embed-shell">
+        <iframe title="Purnia command map" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=87.20%2C25.64%2C87.52%2C25.90&layer=mapnik&marker=25.78%2C87.47"></iframe>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>📍 Live Location Feed</h3></div>
+      <div class="list-row"><div class="list-left"><div class="list-icon" style="background:var(--mint-soft);">🚑</div><div><div class="list-title">AMB-07 reached checkpoint B</div><div class="list-sub">25.7812N, 87.4698E · 16 sec ago</div></div></div><span class="tag tag-low">Live</span></div>
+      <div class="list-row"><div class="list-left"><div class="list-icon" style="background:var(--amber-soft);">🚐</div><div><div class="list-title">Mobile Clinic 3 route adjusted</div><div class="list-sub">Flood zone bypass enabled · 48 sec ago</div></div></div><span class="tag tag-med">Rerouted</span></div>
+      <div class="list-row"><div class="list-left"><div class="list-icon" style="background:var(--coral-soft);">📡</div><div><div class="list-title">Hotspot radius expanded</div><div class="list-sub">Rampur Kothi cluster moved +450m east</div></div></div><span class="tag tag-high">Alert</span></div>
+    </div>
+  </div>`;
+}
+
+function videoIntel(){
+  return `
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-head"><h3>🎬 Primary Live Feed</h3><span class="muted">Camera 01 · Hand pump #12</span></div>
+      <div class="video-tile video-tile-main">
+        <div class="rec"><span class="rec-dot"></span>LIVE</div>
+        <div class="video-signal" id="videoStatusMain">Connecting...</div>
+        <video id="videoMainFeed" class="video-frame" controls muted autoplay loop playsinline preload="metadata" src="https://www.w3schools.com/html/mov_bbb.mp4"></video>
+        <div class="video-overlay-grad"></div>
+        <div class="video-label">Turbidity monitoring zone · Ward 4</div>
+      </div>
+      <div class="video-feed-controls">
+        <div class="video-feed-pill" id="pillMain">Main feed · checking</div>
+        <div class="video-feed-pill" id="pillAuxA">Aux feed A · checking</div>
+        <div class="video-feed-pill" id="pillAuxB">Aux feed B · checking</div>
+      </div>
+      <div class="video-metrics">
+        <div class="video-metric"><b>82%</b><span>Contamination probability</span></div>
+        <div class="video-metric"><b>6</b><span>Objects tracked</span></div>
+        <div class="video-metric"><b>14s</b><span>Last AI refresh</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>📺 Multi-Camera Wall</h3><span class="muted">Live field context</span></div>
+      <div class="showcase-video-grid">
+        <div class="showcase-video-thumb"><div class="status">LIVE</div><video id="videoAuxA" class="video-frame" muted autoplay loop playsinline preload="metadata" src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"></video><div class="video-overlay-grad"></div><div class="label">Camera 02 · River ghat</div></div>
+        <div class="showcase-video-thumb"><div class="status">LIVE</div><video id="videoAuxB" class="video-frame" muted autoplay loop playsinline preload="metadata" src="https://www.w3schools.com/html/movie.mp4"></video><div class="video-overlay-grad"></div><div class="label">Camera 03 · PHC Gate</div></div>
+        <div class="showcase-video-thumb"><div class="status">LIVE</div><video class="video-frame" muted autoplay loop playsinline preload="metadata" src="https://www.w3schools.com/html/mov_bbb.mp4"></video><div class="video-overlay-grad"></div><div class="label">Camera 04 · Drainage lane</div></div>
+        <div class="showcase-video-thumb"><div class="status" style="background:rgba(242,184,75,.9);">ANALYZING</div><video class="video-frame" muted autoplay loop playsinline preload="metadata" src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"></video><div class="video-overlay-grad"></div><div class="label">Camera 05 · Overflow stream</div></div>
+      </div>
+    </div>
+  </div>
+  <div style="height:20px;"></div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-head"><h3>📤 Upload Footage / Image</h3></div>
+      <div style="border:1.5px dashed var(--line);border-radius:16px;padding:40px;text-align:center;color:var(--mist);font-size:13px;">Drag & drop video or image, or <b style="color:var(--ocean-mid);">browse files</b></div>
+      <button class="btn-block auth-submit" style="margin-top:16px;" onclick="toast('Analysis complete','AI detected elevated turbidity — 82% confidence. Added to evidence gallery.')">Run AI analysis</button>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>🖼️ Evidence Gallery — AI Findings</h3></div>
+      <div class="list-row"><div class="list-left"><div class="list-icon" style="background:var(--coral-soft);">💧</div><div><div class="list-title">Water discoloration detected</div><div class="list-sub">Hand pump #12 · 82% confidence</div></div></div><span class="tag tag-high">Flagged</span></div>
+      <div class="list-row"><div class="list-left"><div class="list-icon" style="background:var(--amber-soft);">🌊</div><div><div class="list-title">Localized flooding detected</div><div class="list-sub">River ghat · 76% confidence</div></div></div><span class="tag tag-med">Review</span></div>
+      <div class="list-row"><div class="list-left"><div class="list-icon" style="background:var(--mint-soft);">✅</div><div><div class="list-title">No contamination detected</div><div class="list-sub">Camera 01 · 94% confidence</div></div></div><span class="tag tag-low">Clear</span></div>
+    </div>
+  </div>`;
+}
+
+function hospitalIntel(){
+  return `
+  <div class="kpi-row">
+    <div class="kpi-card"><div class="kpi-val">71%</div><div class="kpi-label">Bed occupancy</div></div>
+    <div class="kpi-card"><div class="kpi-val">58%</div><div class="kpi-label">ICU occupancy</div></div>
+    <div class="kpi-card"><div class="kpi-val">4.2</div><div class="kpi-label">Avg patients per doctor</div></div>
+    <div class="kpi-card"><div class="kpi-val">84%</div><div class="kpi-label">Projected occupancy (4d)</div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card"><div class="card-head"><h3>🛏️ Bed Demand Forecast</h3></div><canvas id="chartBeds" height="150"></canvas></div>
+    <div class="card">
+      <div class="card-head"><h3>🏥 Referral Suggestions</h3></div>
+      <div class="list-row"><div class="list-left"><div class="list-icon" style="background:var(--amber-soft);">↗️</div><div><div class="list-title">Purnia PHC nearing capacity</div><div class="list-sub">Suggest referring non-critical cases to Sadar Hospital</div></div></div><span class="tag tag-med">Action</span></div>
+      <div class="list-row"><div class="list-left"><div class="list-icon" style="background:var(--mint-soft);">✅</div><div><div class="list-title">Sadar District Hospital</div><div class="list-sub">Capacity available — 46% occupied</div></div></div><span class="tag tag-low">Available</span></div>
+    </div>
+  </div>`;
+}
+
+function logisticsView(){
+  return `
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-head"><h3>💊 Medicine & Vaccine Forecast</h3></div>
+      <table class="table-simple"><thead><tr><th>Item</th><th>Stock</th><th>Runway</th><th>Status</th></tr></thead><tbody>
+      <tr><td>ORS packets</td><td>4,200</td><td>6 days</td><td><span class="tag tag-med">Reorder soon</span></td></tr>
+      <tr><td>Chlorine tablets</td><td>1,100</td><td>3 days</td><td><span class="tag tag-high">Critical</span></td></tr>
+      <tr><td>Cholera vaccine</td><td>860 doses</td><td>14 days</td><td><span class="tag tag-low">Healthy</span></td></tr>
+      <tr><td>IV fluids</td><td>2,300 units</td><td>9 days</td><td><span class="tag tag-low">Healthy</span></td></tr>
+      </tbody></table>
+    </div>
+    <div class="stack">
+      <div class="card"><div class="card-head"><h3>🔁 Stock Redistribution</h3></div><p style="font-size:13px;color:var(--mist);">Katihar PHC has surplus chlorine tablets (2,400 units). AI recommends redistributing 800 units to Purnia within 48h.</p><button class="pill-opt" style="margin-top:12px;" onclick="toast('Redistribution approved','800 units of chlorine tablets scheduled for transfer to Purnia PHC.')">Approve redistribution</button></div>
+      <div class="card"><div class="card-head"><h3>⏳ Expiry Monitoring</h3></div><div class="list-row"><span>ORS batch #A214</span><span class="tag tag-med">Expires in 12 days</span></div></div>
+    </div>
+  </div>`;
+}
+
+function modelMonitor(){
+  return `
+  <div class="kpi-row">
+    <div class="kpi-card"><div class="kpi-val">91.4%</div><div class="kpi-label">Model accuracy</div></div>
+    <div class="kpi-card"><div class="kpi-val">88.7%</div><div class="kpi-label">Avg confidence</div></div>
+    <div class="kpi-card"><div class="kpi-val">4.1%</div><div class="kpi-label">False positive rate</div></div>
+    <div class="kpi-card"><div class="kpi-val">2.3%</div><div class="kpi-label">False negative rate</div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card"><div class="card-head"><h3>📈 Accuracy Over Time</h3></div><canvas id="chartModelAcc" height="150"></canvas></div>
+    <div class="card">
+      <div class="card-head"><h3>🔧 Model Drift & Retraining</h3></div>
+      <div class="list-row"><span>Epidemiologist AI</span><span class="tag tag-low">Stable</span></div>
+      <div class="list-row"><span>Climate AI</span><span class="tag tag-med">Minor drift — retraining scheduled</span></div>
+      <div class="list-row"><span>Water Quality AI</span><span class="tag tag-low">Stable</span></div>
+      <div class="list-row"><span>Hospital AI</span><span class="tag tag-low">Recently retrained</span></div>
+    </div>
+  </div>`;
+}
+
+function copilotView(mode){
+  const chips = mode==='citizen'
+    ? ['Is my water safe?','What are cholera symptoms?','Nearest PHC?','Should I see a doctor?']
+    : ['Why is this village high risk?','Show evidence','Recommend actions','Compare districts','Predict next hotspot'];
+  return `
+  <div class="grid-2">
+    <div class="card" style="grid-column:1/3;max-width:820px;">
+      <div class="card-head"><h3>💬 AI Copilot</h3><span class="muted">Conversational · grounded in live data</span></div>
+      <div class="chat-window" id="chatWindow">
+        <div class="msg msg-ai">Hi, I'm your JalSuraksha AI Copilot. Ask me anything about current risk, evidence, or recommended actions.</div>
+      </div>
+      <div class="chip-row">${chips.map(c=>`<div class="chip" onclick="sendChip('${c.replace(/'/g,"\\'")}')">${c}</div>`).join('')}</div>
+      <div class="chat-input-row"><input id="chatInput" placeholder="Type your question..." onkeydown="if(event.key==='Enter')sendChat()"><button class="chat-send" onclick="sendChat()">➤</button></div>
+    </div>
+  </div>`;
+}
+
+/* ================= AFTER RENDER (charts, sim) ================= */
+let charts = {};
+function destroyChart(id){ if(charts[id]){ charts[id].destroy(); delete charts[id]; } }
+function afterRender(view){
+  if(view==='district-home'){
+    destroyChart('a');
+    charts.a = new Chart(document.getElementById('chartDistrictTrend'), {
+      type:'line', data:{labels:Array.from({length:14},(_,i)=>'D'+(i+1)),
+      datasets:[{label:'Suspected cases',data:[40,44,50,55,60,58,65,72,80,95,120,150,190,214],borderColor:'#EF6F6C',backgroundColor:'rgba(239,111,108,.1)',fill:true,tension:.35}]},
+      options:{plugins:{legend:{display:false}},scales:{y:{grid:{color:'#EEF5F6'}},x:{grid:{display:false}}}}
+    });
+  }
+  if(view==='state-home'){
+    destroyChart('b'); destroyChart('c');
+    charts.b = new Chart(document.getElementById('chartStateDistricts'), {
+      type:'bar', data:{labels:DISTRICTS.map(d=>d.name), datasets:[{label:'Risk score', data:DISTRICTS.map(d=>d.risk), backgroundColor:DISTRICTS.map(d=>riskColor(d.risk))}]},
+      options:{plugins:{legend:{display:false}}, scales:{y:{max:100,grid:{color:'#EEF5F6'}},x:{grid:{display:false}}}}
+    });
+    charts.c = new Chart(document.getElementById('chartStateResources'), {
+      type:'doughnut', data:{labels:['ORS','Chlorine tabs','Vaccines','IV fluids'], datasets:[{data:[38,22,26,14], backgroundColor:['#3FC1C9','#F2B84B','#2FBF9F','#0F8FB8']}]},
+      options:{plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:11}}}}}
+    });
+  }
+  if(view==='national-home'){
+    destroyChart('d');
+    charts.d = new Chart(document.getElementById('chartNationalTrend'), {
+      type:'line', data:{labels:Array.from({length:30},(_,i)=>i+1),
+      datasets:[{label:'National cases',data:Array.from({length:30},(_,i)=>Math.round(800+ i*22 + Math.sin(i/3)*60)),borderColor:'#0F8FB8',backgroundColor:'rgba(15,143,184,.08)',fill:true,tension:.3,pointRadius:0}]},
+      options:{plugins:{legend:{display:false}},scales:{y:{grid:{color:'#EEF5F6'}},x:{grid:{display:false}}}}
+    });
+  }
+  if(view==='ai-prediction'){
+    destroyChart('e');
+    charts.e = new Chart(document.getElementById('chartForecastTimeline'), {
+      type:'line', data:{labels:['Now','+1d','+2d','+3d','+4d','+5d','+6d'],
+      datasets:[{label:'Projected risk',data:[78,81,85,89,92,88,80],borderColor:'#EF6F6C',backgroundColor:'rgba(239,111,108,.12)',fill:true,tension:.4},
+      {label:'With interventions',data:[78,74,68,60,52,45,40],borderColor:'#2FBF9F',backgroundColor:'rgba(47,191,159,.1)',fill:true,tension:.4}]},
+      options:{plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:11}}}},scales:{y:{max:100,grid:{color:'#EEF5F6'}},x:{grid:{display:false}}}}
+    });
+  }
+  if(view==='digital-twin'){ destroyChart('f'); charts.f = new Chart(document.getElementById('chartTwin'), {
+      type:'bar', data:{labels:['Cases','Hospital load','Medicine need'], datasets:[{data:[214,71,58],backgroundColor:['#EF6F6C','#F2B84B','#0F8FB8']}]},
+      options:{plugins:{legend:{display:false}},scales:{y:{grid:{color:'#EEF5F6'}},x:{grid:{display:false}}}}
+  }); }
+  if(view==='hospital-intel'){ destroyChart('g'); charts.g = new Chart(document.getElementById('chartBeds'), {
+      type:'line', data:{labels:['Now','+1d','+2d','+3d','+4d'], datasets:[{label:'Occupancy %',data:[71,75,78,81,84],borderColor:'#F2B84B',backgroundColor:'rgba(242,184,75,.12)',fill:true,tension:.35}]},
+      options:{plugins:{legend:{display:false}},scales:{y:{max:100,grid:{color:'#EEF5F6'}},x:{grid:{display:false}}}}
+  }); }
+  if(view==='model-monitor'){ destroyChart('h'); charts.h = new Chart(document.getElementById('chartModelAcc'), {
+      type:'line', data:{labels:['W1','W2','W3','W4','W5','W6'], datasets:[{label:'Accuracy',data:[87,88,89.5,90,91,91.4],borderColor:'#0F8FB8',backgroundColor:'rgba(15,143,184,.08)',fill:true,tension:.3}]},
+      options:{plugins:{legend:{display:false}},scales:{y:{min:80,max:100,grid:{color:'#EEF5F6'}},x:{grid:{display:false}}}}
+  }); }
+  if(view==='video-intel'){ initVideoFeeds(); }
+}
+
+function setVideoPill(id, status, cls){
+  const pill = document.getElementById(id);
+  if(!pill) return;
+  pill.textContent = status;
+  pill.className = `video-feed-pill ${cls}`;
+}
+function initVideoFeeds(){
+  const feeds = [
+    {videoId:'videoMainFeed', signalId:'videoStatusMain', pillId:'pillMain', label:'Main feed'},
+    {videoId:'videoAuxA', signalId:null, pillId:'pillAuxA', label:'Aux feed A'},
+    {videoId:'videoAuxB', signalId:null, pillId:'pillAuxB', label:'Aux feed B'},
+  ];
+  feeds.forEach(({videoId, signalId, pillId, label})=>{
+    const video = document.getElementById(videoId);
+    if(!video) return;
+    const signal = signalId ? document.getElementById(signalId) : null;
+    const markOnline = ()=>{ if(signal) signal.textContent='1080p · Live'; setVideoPill(pillId, `${label} · online`, 'online'); };
+    const markBuffer = ()=>{ if(signal) signal.textContent='Buffering...'; setVideoPill(pillId, `${label} · buffering`, 'warn'); };
+    const markOffline = ()=>{ if(signal) signal.textContent='Feed unavailable'; setVideoPill(pillId, `${label} · unavailable`, 'offline'); };
+    video.onplaying = markOnline;
+    video.oncanplay = markOnline;
+    video.onwaiting = markBuffer;
+    video.onerror = markOffline;
+    const playAttempt = video.play();
+    if(playAttempt && typeof playAttempt.catch === 'function'){
+      playAttempt.catch(markBuffer);
+    }
+  });
+}
+
+const SELF_CHECK_FUNCTIONS = [
+  'goTo','selectRole','setAuthTab','enterApp','renderSideNav','showView',
+  'renderView','afterRender','videoIntel','gisView','runResponseTour','runSelfCheck'
+];
+function toggleSelfCheck(forceOpen){
+  const panel = document.getElementById('selfCheckPanel');
+  if(!panel) return;
+  if(typeof forceOpen === 'boolean'){
+    panel.style.display = forceOpen ? 'block' : 'none';
+    return;
+  }
+  panel.style.display = panel.style.display==='none' ? 'block' : 'none';
+}
+function runSelfCheck(){
+  const list = document.getElementById('selfCheckList');
+  if(!list) return;
+  const checks = [
+    ...SELF_CHECK_FUNCTIONS.map(name=>({label:`fn:${name}`, ok:typeof window[name]==='function'})),
+    {label:'dom:#screen-landing', ok:!!document.getElementById('screen-landing')},
+    {label:'dom:#screen-auth', ok:!!document.getElementById('screen-auth')},
+    {label:'dom:#screen-app', ok:!!document.getElementById('screen-app')},
+    {label:'dom:#content', ok:!!document.getElementById('content')},
+  ];
+  list.innerHTML = checks.map(c=>`<div class="self-check-item"><b>${c.label}</b><span class="tag ${c.ok?'tag-low':'tag-high'}">${c.ok?'OK':'FAIL'}</span></div>`).join('');
+  toast('Self-check complete', `${checks.filter(c=>c.ok).length}/${checks.length} checks passed.`);
+}
+window.addEventListener('keydown', (event)=>{
+  if(event.ctrlKey && event.shiftKey && event.key.toLowerCase()==='j'){
+    event.preventDefault();
+    toggleSelfCheck();
+    if(document.getElementById('selfCheckPanel').style.display !== 'none'){
+      runSelfCheck();
+    }
+  }
+});
+
+function updateSim(){
+  const els = document.querySelectorAll('#content input[type=range]');
+  if(els.length<4) return;
+  document.getElementById('valRain').textContent = els[0].value+'mm';
+  document.getElementById('valStaff').textContent = els[1].value+'%';
+  document.getElementById('valVax').textContent = els[2].value+'%';
+  document.getElementById('valDelay').textContent = els[3].value;
+}
+function runSimulation(){
+  const els = document.querySelectorAll('#content input[type=range]');
+  const rain = +els[0].value, staff = +els[1].value, vax = +els[2].value, delay = +els[3].value;
+  const caseLoad = Math.max(20, Math.round(120 + rain*0.9 - vax*1.4 - staff*0.6 + delay*18));
+  const hospitalLoad = Math.min(100, Math.round(30 + caseLoad*0.28));
+  const medNeed = Math.round(caseLoad*3.4);
+  destroyChart('f');
+  charts.f = new Chart(document.getElementById('chartTwin'), {
+    type:'bar', data:{labels:['Projected cases','Hospital load %','Medicine units needed'], datasets:[{data:[caseLoad,hospitalLoad,medNeed],backgroundColor:['#EF6F6C','#F2B84B','#0F8FB8']}]},
+    options:{plugins:{legend:{display:false}},scales:{y:{grid:{color:'#EEF5F6'}},x:{grid:{display:false}}}}
+  });
+  const verdict = caseLoad>250 ? 'severe outbreak risk — immediate intervention recommended' : caseLoad>150 ? 'elevated risk — monitor closely and pre-position resources' : 'manageable — continue routine monitoring';
+  document.getElementById('twinInsight').innerHTML = `<div class="card-head"><h3>🧠 AI Interpretation</h3></div><p style="font-size:13px;color:var(--mist);line-height:1.6;">Under these conditions, the twin projects <b style="color:var(--ocean-deep);">${caseLoad} cases</b> and <b style="color:var(--ocean-deep);">${hospitalLoad}% hospital load</b> — a <b>${verdict}</b>. Approximately ${medNeed} units of ORS/medicine should be pre-positioned.</p>`;
+  toast('Simulation complete', `Digital Twin projects ${caseLoad} cases under these conditions.`);
+}
+
+/* ================= COPILOT ================= */
+const COPILOT_RESPONSES = {
+  'is my water safe?': "Your area's nearest tested source (Hand pump #9) was verified safe 2 days ago. However, a boil-water advisory is active for Ward 3 & 4 — check which ward you're in before drinking untreated water.",
+  'what are cholera symptoms?': "Watch for sudden watery diarrhea, vomiting, and leg cramps. Severe dehydration can develop within hours — start oral rehydration solution immediately and seek care if symptoms are severe.",
+  'nearest phc?': "Purnia PHC is 1.2km away and open now. Sadar District Hospital (4.6km) is open 24/7 for emergencies.",
+  'should i see a doctor?': "If symptoms have lasted more than 24 hours, include high fever, or you're showing signs of dehydration (dizziness, dry mouth, low urination), please visit Purnia PHC today.",
+  'why is this village high risk?': "Rampur Kothi is flagged at 82% risk due to: 6 new diarrheal cases in 24h, 2 of 3 local water sources testing unsafe, and 118mm rainfall in 48h raising contamination probability.",
+  'show evidence': "Evidence: (1) case cluster within 2km radius, (2) coliform levels above threshold at 2 sources, (3) rainfall 3.4x seasonal average, (4) PHC visit volume up 34% week-over-week. All cross-verified across 3 independent data sources.",
+  'recommend actions': "Recommended: issue a boil-water advisory for Ward 3 & 4, deploy a mobile water-testing team within 24h, and pre-position ORS stock at the Rampur Kothi sub-center.",
+  'compare districts': "Purnia (risk 78) and Katihar (risk 64) are both trending upward, driven by the same Kosi basin rainfall pattern. Cuttack (52) is stable. Recommend a shared river-basin response team for Purnia and Katihar.",
+  'predict next hotspot': "Based on rainfall drift and river flow direction, Banmankhi village (currently at 63) is most likely to become the next hotspot within 3–5 days if current rainfall continues."
+};
+function sendChip(text){ document.getElementById('chatInput').value = text; sendChat(); }
+function sendChat(){
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if(!text) return;
+  const win = document.getElementById('chatWindow');
+  win.innerHTML += `<div class="msg msg-user">${text}</div>`;
+  input.value='';
+  win.scrollTop = win.scrollHeight;
+  setTimeout(()=>{
+    const key = text.toLowerCase().trim();
+    const resp = COPILOT_RESPONSES[key] || "Based on current data, I don't have a specific answer cached for that — but I'm cross-referencing epidemiology, climate and water quality signals to generate a grounded response in a full deployment.";
+    win.innerHTML += `<div class="msg msg-ai">${resp}</div>`;
+    win.scrollTop = win.scrollHeight;
+  }, 500);
+}
+
+/* ================= TOASTS ================= */
+function toast(title, body){
+  const stack = document.getElementById('toast-stack');
+  const el = document.createElement('div');
+  el.className='toast';
+  el.innerHTML = `<span>💧</span><div><b>${title}</b><div>${body}</div></div>`;
+  stack.appendChild(el);
+  setTimeout(()=>{ el.style.opacity='0'; el.style.transition='.4s'; setTimeout(()=>el.remove(),400); }, 4200);
+}
+
+/* ================= JUDGE DEMO MODE ================= */
+const RESPONSE_TOUR_STEPS = [
+  {role:'citizen', view:'citizen-report', title:'Citizen reports symptoms', body:'A resident of Rampur Kothi submits a symptom report via the mobile app.'},
+  {role:'asha', view:'asha-sync', title:'Field data syncs', body:'ASHA worker survey data syncs from offline storage to the central system.'},
+  {role:'district', view:'ai-prediction', title:'AI predicts outbreak', body:'Multi-agent AI detects convergence of signals and raises outbreak risk to 78%.'},
+  {role:'district', view:'gis', title:'GIS map updates', body:'Live risk map highlights Rampur Kothi and Simra Bazaar as emerging hotspots.'},
+  {role:'district', view:'digital-twin', title:'Digital Twin simulates outcomes', body:'Officials test intervention scenarios before committing resources.'},
+  {role:'district', view:'ai-prediction', title:'AI recommends actions', body:'Boil-water advisory, mobile testing team and ORS pre-positioning recommended.'},
+  {role:'district', view:'logistics', title:'Resources are allocated', body:'Chlorine tablets redistributed from Katihar to Purnia PHC.'},
+  {role:'district', view:'hospital-intel', title:'Hospitals receive alerts', body:'Sadar District Hospital notified to prepare for referral overflow.'},
+  {role:'district', view:'district-home', title:'Officials approve interventions', body:'District Health Officer approves the response plan.'},
+  {role:'national', view:'national-home', title:'Dashboard updates in real time', body:'National dashboard reflects the new district risk status instantly.'},
+];
+let responseTourRunning = false;
+function startResponseTourFromLanding(){ selectRole('district'); goTo('auth'); demoLogin(); setTimeout(runResponseTour, 500); }
+function runResponseTour(){
+  if(responseTourRunning) return;
+  responseTourRunning = true;
+  const bar = document.getElementById('tourProgress');
+  bar.style.display='block';
+  let i=0;
+  function step(){
+    if(i>=RESPONSE_TOUR_STEPS.length){ responseTourRunning=false; bar.style.display='none'; toast('Walkthrough complete','Crisis detection-to-response flow presented end to end.'); return; }
+    const s = RESPONSE_TOUR_STEPS[i];
+    if(s.role !== currentRole){ currentRole = s.role; const roleObj=ROLES.find(r=>r.id===s.role); document.getElementById('sideRoleName').textContent=roleObj.label; document.getElementById('avatarInit').textContent=roleObj.label[0]; renderSideNav(); }
+    showView(s.view);
+    toast(`Step ${i+1}/${RESPONSE_TOUR_STEPS.length}: ${s.title}`, s.body);
+    bar.style.width = ((i+1)/RESPONSE_TOUR_STEPS.length*100)+'%';
+    i++;
+    setTimeout(step, 2600);
+  }
+  step();
+}
+</script>
+</body>
+</html>
