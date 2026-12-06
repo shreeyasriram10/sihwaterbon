@@ -23,4 +23,4 @@ Open `jalsuraksha.html` in a browser (Chart.js and fonts load from CDNs).
 ## Roadmap
 Backend and database, real offline sync (service worker plus IndexedDB), a trained outbreak-risk model, and real map data.
 
-Built by [Shreeya S](https://github.com/shreeyasriram10) for Smart India Hackathon. License: not yet specified.
+Built by [Shreeya S](https://github.com/shreeyasriram10) for Smart India Hackathon. License: [MIT](LICENSE).
