@@ -1488,7 +1488,10 @@ function sendChat(){
   const text = input.value.trim();
   if(!text) return;
   const win = document.getElementById('chatWindow');
-  win.innerHTML += `<div class="msg msg-user">${text}</div>`;
+  const userMsg = document.createElement('div');
+  userMsg.className = 'msg msg-user';
+  userMsg.textContent = text; // user input rendered as text, not HTML
+  win.appendChild(userMsg);
   input.value='';
   win.scrollTop = win.scrollHeight;
   setTimeout(()=>{
